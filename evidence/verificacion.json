@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-01",
+  "scope": "Compilación, entrega HTTP y aislamiento de interfaces. No son pruebas visuales ni de clics.",
+  "checks": [
+    {
+      "name": "mobile:html",
+      "passed": true,
+      "detail": "HTTP 200 para index.html de producción"
+    },
+    {
+      "name": "mobile:asset-links",
+      "passed": true,
+      "detail": "Se encontraron referencias a CSS y JavaScript"
+    },
+    {
+      "name": "mobile:js",
+      "passed": true,
+      "detail": "Recurso de producción servido correctamente"
+    },
+    {
+      "name": "mobile:css",
+      "passed": true,
+      "detail": "Recurso de producción servido correctamente"
+    },
+    {
+      "name": "mobile:isolated-entry",
+      "passed": true,
+      "detail": "La salida no contiene la interfaz del otro público"
+    },
+    {
+      "name": "web:html",
+      "passed": true,
+      "detail": "HTTP 200 para index.html de producción"
+    },
+    {
+      "name": "web:asset-links",
+      "passed": true,
+      "detail": "Se encontraron referencias a CSS y JavaScript"
+    },
+    {
+      "name": "web:js",
+      "passed": true,
+      "detail": "Recurso de producción servido correctamente"
+    },
+    {
+      "name": "web:css",
+      "passed": true,
+      "detail": "Recurso de producción servido correctamente"
+    },
+    {
+      "name": "web:isolated-entry",
+      "passed": true,
+      "detail": "La salida no contiene la interfaz del otro público"
+    },
+    {
+      "name": "locales:html",
+      "passed": true,
+      "detail": "HTTP 200 para index.html de producción"
+    },
+    {
+      "name": "locales:asset-links",
+      "passed": true,
+      "detail": "Se encontraron referencias a CSS y JavaScript"
+    },
+    {
+      "name": "locales:js",
+      "passed": true,
+      "detail": "Recurso de producción servido correctamente"
+    },
+    {
+      "name": "locales:css",
+      "passed": true,
+      "detail": "Recurso de producción servido correctamente"
+    },
+    {
+      "name": "locales:isolated-entry",
+      "passed": true,
+      "detail": "La salida no contiene la interfaz del otro público"
+    },
+    {
+      "name": "CustomerApp:no-cross-links",
+      "passed": true,
+      "detail": "Sin enlaces entre clientes y locales"
+    },
+    {
+      "name": "CustomerApp:no-platform-imports",
+      "passed": true,
+      "detail": "Sin dependencia de Next/Payload en las vistas exportadas"
+    },
+    {
+      "name": "LocalPanel:no-cross-links",
+      "passed": true,
+      "detail": "Sin enlaces entre clientes y locales"
+    },
+    {
+      "name": "LocalPanel:no-platform-imports",
+      "passed": true,
+      "detail": "Sin dependencia de Next/Payload en las vistas exportadas"
+    }
+  ],
+  "passed": 19,
+  "failed": 0,
+  "browser": "No disponible; protocolo visual pendiente",
+  "github": "No publicado; sin sesión autenticada de GitHub CLI",
+  "clean_install": {
+    "command": "npm ci --offline --no-audit --no-fund",
+    "passed": true,
+    "note": "Reinstalación desde package-lock.json con el caché ya disponible; instalación previa descargó 82 paquetes."
+  },
+  "build": {
+    "command": "npm run build",
+    "passed": true,
+    "outputs": [
+      "mobile",
+      "web",
+      "locales"
+    ]
+  },
+  "node": "v24.22.3",
+  "npm": "11.19.1"
+}
