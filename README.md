@@ -37,7 +37,7 @@ Vistas, navegación, filtros y estado demostrativo del mockup. El cliente ya inc
 
 El acceso a locales solo cambia la vista y el local ilustrativo en memoria. Acepta datos ficticios; no comprueba identidad. La separación visual y las compilaciones independientes no constituyen control de acceso: roles y propiedad del local se implementarán en el servidor en una etapa posterior.
 
-La integración futura conservará React/Tailwind y utilizará Django mediante una API compartida. El spike React–Django previo es un experimento separado y no es dependencia de esta entrega. El catálogo de este prototipo es una fixture estática; no se sincroniza entre interfaces.
+La integración futura conservará React/Tailwind y utilizará Django mediante una API compartida. El catálogo de este prototipo es una fixture estática; no se sincroniza entre interfaces.
 
 ## Verificar y compilar
 
@@ -66,10 +66,10 @@ Ejecuta cada preview en una terminal diferente. Las direcciones son las mismas d
 
 ## Publicar en GitHub
 
-Sigue [PUBLICACION_GITHUB.md](docs/PUBLICACION_GITHUB.md). Al preparar este paquete no se publicó un repositorio ni se generó una URL pública. No es necesario crear un alojamiento web para ejecutar el código descargado; la guía de la evaluación pide un repositorio público y un commit inicial.
+Sigue [PUBLICACION_GITHUB.md](docs/PUBLICACION_GITHUB.md). Al preparar este paquete no se publicó un repositorio ni se generó una URL pública. No es necesario crear un alojamiento web para ejecutar el código descargado.
 
 ## Procedencia
 
-Las vistas provienen de `FoodPlease.zip`, exportado por el estudiante desde Figma Make. Los cuatro productos ilustrativos y sus referencias fotográficas se recuperaron de la versión previa del mismo mockup; las direcciones, horarios y distancias de esta copia son ficticios. Se conserva la referencia de diseño en [Figma Make](https://www.figma.com/make/zKua7qp6w0HeS2RmiKXvyl/Food-Delivery-App).
+Las vistas provienen de `FoodPlease.zip`, archivo exportado desde Figma Make. Los cuatro productos ilustrativos y sus referencias fotográficas se recuperaron de la versión previa del mismo mockup; las direcciones, horarios y distancias de esta copia son ficticios. Se conserva la referencia de diseño en [Figma Make](https://www.figma.com/make/zKua7qp6w0HeS2RmiKXvyl/Food-Delivery-App).
 
-La exportación administrada de Figma queda intacta. Este proyecto es una adaptación independiente para ejecutar y entregar el prototipo. No incluye los servicios privados ni la configuración administrada de Figma/Payload. No se añadió una licencia de redistribución: el equipo debe decidirla antes de otorgar permisos adicionales a terceros.
+La exportación administrada de Figma queda intacta. Este proyecto es una adaptación independiente para ejecutar y entregar el prototipo. No incluye los servicios privados ni la configuración administrada de Figma/Payload. No se añadió una licencia de redistribución.
