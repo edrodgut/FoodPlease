@@ -1,6 +1,6 @@
 # FoodPlease · Arquitectura como código
 
-**Capítulo 9 · Entrega 7 · 11 de diciembre de 2026.** El archivo FoodPlease.dsl contiene un workspace Structurizr con ocho vistas estructurales y cinco dinámicas. Para incorporarlo al proyecto se propone la carpeta docs/arquitectura/ junto con este README. La actualización parte del DSL previamente validado para las tres interfaces de la entrega 6.
+**Capítulo 10 · Entrega 7 · 11 de diciembre de 2026.** El archivo FoodPlease.dsl contiene un workspace Structurizr con ocho vistas estructurales y cinco dinámicas. Para incorporarlo al proyecto se propone la carpeta docs/arquitectura/ junto con este README. La actualización parte del DSL previamente validado para las tres interfaces de la entrega 6.
 
 ## Lectura del modelo
 
@@ -16,6 +16,8 @@
 Los escenarios DIN01–DIN05 y sus pruebas previstas se describen en [Vistas dinámicas](Vistas_Dinamicas.md).
 
 El [catálogo de bloques constructivos](Bloques_Constructivos.md) relaciona las responsabilidades de implementación con los cuatro recorridos y sus pruebas.
+
+[Contratos del MVP, ejemplos y pruebas previstas](Contratos_MVP.md).
 
 ## Trazabilidad hacia el MVP
 

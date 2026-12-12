@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "EditarPrecio": {
+      "type": "object",
+      "properties": {
+        "precio": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "precio"
+      ],
+      "additionalProperties": false
+    },
+    "Producto": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "local_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "categoria_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1
+        },
+        "precio": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1000000
+        },
+        "disponible": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "local_id",
+        "categoria_id",
+        "nombre",
+        "precio",
+        "disponible"
+      ],
+      "additionalProperties": false
+    },
+    "Catalogo": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Producto"
+      }
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "codigo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mensaje": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "codigo",
+        "mensaje"
+      ],
+      "additionalProperties": false
+    },
+    "LineaSolicitud": {
+      "type": "object",
+      "properties": {
+        "producto_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cantidad": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "precio_visto": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "producto_id",
+        "cantidad",
+        "precio_visto"
+      ],
+      "additionalProperties": false
+    },
+    "Confirmar": {
+      "type": "object",
+      "properties": {
+        "lineas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LineaSolicitud"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "lineas"
+      ],
+      "additionalProperties": false
+    },
+    "LineaAceptada": {
+      "type": "object",
+      "properties": {
+        "producto_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cantidad": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "precio_unitario": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "producto_id",
+        "cantidad",
+        "precio_unitario"
+      ],
+      "additionalProperties": false
+    },
+    "Pedido": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "local_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estado": {
+          "const": "Recibido"
+        },
+        "moneda": {
+          "const": "CLP"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lineas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LineaAceptada"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "local_id",
+        "estado",
+        "moneda",
+        "total",
+        "lineas"
+      ],
+      "additionalProperties": false
+    },
+    "Reconfirmar": {
+      "type": "object",
+      "properties": {
+        "codigo": {
+          "const": "PRECIO_MODIFICADO"
+        },
+        "moneda": {
+          "const": "CLP"
+        },
+        "total_actual": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lineas_actuales": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LineaAceptada"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "codigo",
+        "moneda",
+        "total_actual",
+        "lineas_actuales"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

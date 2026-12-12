@@ -1,0 +1,124 @@
+[
+  {
+    "esquema": "EditarPrecio",
+    "valido": true,
+    "datos": {
+      "precio": 4900
+    }
+  },
+  {
+    "esquema": "EditarPrecio",
+    "valido": false,
+    "datos": {
+      "precio": -5
+    }
+  },
+  {
+    "esquema": "EditarPrecio",
+    "valido": false,
+    "datos": {
+      "precio": 4900,
+      "local_id": 2
+    }
+  },
+  {
+    "esquema": "EditarPrecio",
+    "valido": false,
+    "datos": {
+      "precio": "4900"
+    }
+  },
+  {
+    "esquema": "Producto",
+    "valido": true,
+    "datos": {
+      "id": 41,
+      "local_id": 1,
+      "categoria_id": 3,
+      "nombre": "Hamburguesa",
+      "precio": 4900,
+      "disponible": true
+    }
+  },
+  {
+    "esquema": "Catalogo",
+    "valido": true,
+    "datos": [
+      {
+        "id": 41,
+        "local_id": 1,
+        "categoria_id": 3,
+        "nombre": "Hamburguesa",
+        "precio": 4900,
+        "disponible": true
+      }
+    ]
+  },
+  {
+    "esquema": "Catalogo",
+    "valido": true,
+    "datos": []
+  },
+  {
+    "esquema": "Error",
+    "valido": true,
+    "datos": {
+      "codigo": "NO_ENCONTRADO",
+      "mensaje": "Producto no disponible para esta cuenta."
+    }
+  },
+  {
+    "esquema": "Confirmar",
+    "valido": true,
+    "datos": {
+      "lineas": [
+        {
+          "producto_id": 41,
+          "cantidad": 2,
+          "precio_visto": 4900
+        }
+      ]
+    }
+  },
+  {
+    "esquema": "Confirmar",
+    "valido": false,
+    "datos": {
+      "lineas": []
+    }
+  },
+  {
+    "esquema": "Pedido",
+    "valido": true,
+    "datos": {
+      "id": 730,
+      "local_id": 1,
+      "estado": "Recibido",
+      "moneda": "CLP",
+      "total": 9800,
+      "lineas": [
+        {
+          "producto_id": 41,
+          "cantidad": 2,
+          "precio_unitario": 4900
+        }
+      ]
+    }
+  },
+  {
+    "esquema": "Reconfirmar",
+    "valido": true,
+    "datos": {
+      "codigo": "PRECIO_MODIFICADO",
+      "moneda": "CLP",
+      "total_actual": 10200,
+      "lineas_actuales": [
+        {
+          "producto_id": 41,
+          "cantidad": 2,
+          "precio_unitario": 5100
+        }
+      ]
+    }
+  }
+]
