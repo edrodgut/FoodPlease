@@ -51,3 +51,21 @@ class Producto(BaseName):
 
     class Meta:
         ordering = ('name', 'pk')
+
+
+class Pedido(models.Model):
+    cliente = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    local = models.ForeignKey(Local, on_delete=models.PROTECT)
+    clave = models.UUIDField()
+    solicitud = models.JSONField()
+    total = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["cliente", "clave"], name="pedido_por_intento")]
+
+
+class LineaPedido(models.Model):
+    pedido = models.ForeignKey(Pedido, related_name="lineas", on_delete=models.CASCADE)
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
+    cantidad = models.PositiveIntegerField()
+    precio_unitario = models.PositiveIntegerField()

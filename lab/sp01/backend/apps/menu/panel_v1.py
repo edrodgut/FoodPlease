@@ -9,7 +9,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from .api import csrf_token
-from .models import Local, Producto
+from django.db.models.deletion import ProtectedError
+from .models import Categoria, Local, Producto
 
 
 def error(status, code, message):
@@ -52,7 +53,7 @@ def sesion(request):
 
 @never_cache
 @transaction.non_atomic_requests
-@require_http_methods(["GET", "PATCH"])
+@require_http_methods(["GET", "PATCH", "POST", "DELETE"])
 def menu(request, pk=None):
     if not request.user.is_authenticated:
         return invalid_session()
@@ -62,10 +63,31 @@ def menu(request, pk=None):
     scoped = Producto.objects.filter(local=local)
     rows = scoped.values("id", "local_id", "categoria_id", "precio", "disponible", nombre=F("name"))
     if pk is None:
+        if request.method == "POST":
+            data = body(request)
+            name = data.get("nombre")
+            if (set(data) != {"nombre", "categoria_id", "precio", "disponible"}
+                    or not isinstance(name, str) or not 1 <= len(name.strip()) <= 150
+                    or type(data["precio"]) is not int or not 100 <= data["precio"] <= 1000000
+                    or type(data["disponible"]) is not bool or type(data["categoria_id"]) is not int
+                    or not 0 < data["categoria_id"] < 2**31
+                    or not Categoria.objects.filter(pk=data["categoria_id"]).exists()):
+                return error(400, "DATOS_INVALIDOS", "Revisa el nombre, categoría, precio y disponibilidad.")
+            product = scoped.create(local=local, name=name.strip(), categoria_id=data["categoria_id"],
+                                    precio=data["precio"], disponible=data["disponible"])
+            return JsonResponse(rows.get(pk=product.pk), status=201)
         if request.method != "GET":
             return HttpResponse(status=405, headers={"Allow": "GET"})
         return JsonResponse(list(rows), safe=False)
     missing = error(404, "NO_ENCONTRADO", "Producto no encontrado.")
+    if request.method == "DELETE":
+        try:
+            deleted, _ = scoped.filter(pk=pk).delete()
+        except ProtectedError:
+            return error(409, "PRODUCTO_CON_HISTORIAL", "Este producto tiene pedidos. Puedes pausarlo.")
+        return HttpResponse(status=204) if deleted else missing
+    if request.method == "POST":
+        return HttpResponse(status=405)
     if request.method == "GET":
         product = rows.filter(pk=pk).first()
         return JsonResponse(product) if product else missing

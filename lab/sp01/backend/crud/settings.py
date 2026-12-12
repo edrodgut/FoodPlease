@@ -23,7 +23,7 @@ TEMPLATES = [{'BACKEND': 'django.template.backends.django.DjangoTemplates', 'DIR
                   'django.contrib.auth.context_processors.auth', 'django.contrib.messages.context_processors.messages']}}]
 WSGI_APPLICATION = 'crud.wsgi.application'
 DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3',
-    'NAME': os.environ.get('SP01_DATABASE', str(BASE_DIR / 'db.sqlite3')), 'ATOMIC_REQUESTS': True}}
+    'NAME': os.environ.get('SP01_DATABASE', str(BASE_DIR / 'db.sqlite3')), 'ATOMIC_REQUESTS': False, 'OPTIONS': {'transaction_mode': 'IMMEDIATE', 'timeout': 10}}}
 AUTH_PASSWORD_VALIDATORS = [{'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'}]
 LANGUAGE_CODE = 'es-cl'
 TIME_ZONE = 'America/Santiago'
@@ -37,7 +37,7 @@ LOGIN_URL = '/legacy/'
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
-CSRF_TRUSTED_ORIGINS = ['http://127.0.0.1:5173', 'http://localhost:5173', 'http://localhost:5175', 'http://127.0.0.1:5175']
+CSRF_TRUSTED_ORIGINS = ['http://127.0.0.1:5174', 'http://localhost:5174', 'http://127.0.0.1:5173', 'http://localhost:5173', 'http://localhost:5175', 'http://127.0.0.1:5175']
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.SessionAuthentication'],
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],

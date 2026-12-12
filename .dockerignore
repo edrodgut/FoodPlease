@@ -1,0 +1,10 @@
+.git
+.env*
+.foodplease
+.venv
+node_modules
+dist
+android
+evidence
+**/__pycache__
+**/*.sqlite3*

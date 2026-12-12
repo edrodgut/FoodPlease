@@ -1,8 +1,6 @@
 # FoodPlease · Entrega 7
 
-Para ejecutar la versión actual con las dos cuentas de prueba y el editor de precios, sigue [la guía del panel](docs/entorno/Capitulo13_panel.md).
-
-La primera versión del capítulo 13 conecta el catálogo de clientes con Django. Para iniciar la API y las vistas móvil y web, sigue [la guía del capítulo 13](docs/entorno/Capitulo13.md).
+[Instalación del MVP, despliegue, verificaciones y guion de demostración](docs/entorno/Cierre.md).
 
 ## Antecedentes de la entrega 6
 

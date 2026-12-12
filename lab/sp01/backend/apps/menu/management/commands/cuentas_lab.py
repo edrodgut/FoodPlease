@@ -12,7 +12,8 @@ class Command(BaseCommand):
     def handle(self, **options):
         users = get_user_model().objects
         for pk, alias, email in ((101, "encargado_A", "a@foodplease.demo"),
-                                 (102, "encargado_B", "b@foodplease.demo")):
+                                 (102, "encargado_B", "b@foodplease.demo"),
+                                 (201, "cliente", "cliente@foodplease.demo")):
             account = users.filter(pk=pk, username__in=[alias, email]).first()
             if not account:
                 raise CommandError("Primero carga la semilla de VS01.")

@@ -1,3 +1,4 @@
+import { apiUrl } from '../data/api-url'
 import { useEffect, useState } from 'react'
 import CustomerApp from './CustomerApp'
 import type { Catalog } from '../data/catalog-types'
@@ -6,7 +7,7 @@ type Local = { id: number; nombre: string }
 type Producto = { id: number; local_id: number; categoria_id: number; nombre: string; precio: number }
 
 async function read<T>(path: string, signal: AbortSignal): Promise<T[]> {
-  const response = await fetch('/api/v1/' + path, { signal, cache: 'no-store' })
+  const response = await fetch(apiUrl(path), { signal, cache: 'no-store' })
   if (!response.ok) throw new Error('Catálogo no disponible')
   return response.json()
 }
