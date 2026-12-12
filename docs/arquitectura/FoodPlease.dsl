@@ -1,4 +1,4 @@
-// FoodPlease | Capítulo 7 | Revisión del 11 de diciembre de 2026.
+// FoodPlease | Capítulo 8 | Revisión del 11 de diciembre de 2026.
 // Base: MVP01 v0.1, Plan de incrementos v0.1 y ADR01–ADR06.
 // C2_Prototipo y C3_GestionMenu documentan la entrega 6.
 // INC01 / VS01–VS02: menú compartido, CA01–CA03. SP01 es evidencia parcial del catálogo.
@@ -297,6 +297,72 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
             exclude "propuesta.navegadorWeb.instancia -> propuesta.servidorApi.instancia"
             exclude "propuesta.navegadorMovil.instancia -> propuesta.servidorApi.instancia"
             exclude "propuesta.navegadorLocales.instancia -> propuesta.servidorApi.instancia"
+            autoLayout tb
+        }
+
+        dynamic sistema.api "DIN01_Menu" "Publicar el precio y consultar el menú" {
+            title "Publicar el precio y consultar el menú"
+            sistema.panel -> sistema.api.gestionProductos "Encargado A solicita cambiar el precio a $4.900"
+            sistema.api.gestionProductos -> sistema.api.seguridad "Resolver el local y autorizar la edición"
+            sistema.api.gestionProductos -> sistema.api.validacion "Validar campos editables y precio"
+            sistema.api.gestionProductos -> sistema.api.modelos "Aplicar el cambio al producto del local A"
+            sistema.api.modelos -> sistema.baseDatos "Guardar el precio vigente"
+            sistema.clientesWeb -> sistema.api.catalogo "Recargar el menú del local A"
+            sistema.api.catalogo -> sistema.api.modelos "Leer el producto disponible a $4.900"
+            sistema.clientesMovil -> sistema.api.catalogo "Recargar el mismo menú"
+            sistema.api.catalogo -> sistema.api.modelos "Leer la misma oferta a $4.900"
+            autoLayout tb
+        }
+
+        dynamic sistema.api "DIN02_Reconfirmar" "Precio actualizado antes de aceptar la compra" {
+            title "Precio actualizado antes de aceptar la compra"
+            sistema.clientesWeb -> sistema.api.confirmarPedido "Solicitar dos unidades con precio visto de $4.900"
+            sistema.api.confirmarPedido -> sistema.api.seguridad "Identificar al cliente"
+            sistema.api.confirmarPedido -> sistema.api.modelos "Detectar precio vigente de $5.100 y requerir nueva aceptación por $10.200"
+            sistema.clientesWeb -> sistema.api.confirmarPedido "Cliente acepta expresamente el nuevo total de $10.200"
+            sistema.api.confirmarPedido -> sistema.api.modelos "Volver a validar oferta y fijar dos unidades a $5.100"
+            sistema.api.confirmarPedido -> sistema.api.registroPedidos "Registrar la compra por $10.200 con los valores aceptados"
+            sistema.api.registroPedidos -> sistema.baseDatos "Completar escritura conjunta y habilitar la entrega del número"
+            autoLayout tb
+        }
+
+        dynamic sistema.api "DIN03_PrecioFijado" "Edición durante una confirmación ya aceptada" {
+            title "Edición durante una confirmación ya aceptada"
+            sistema.clientesMovil -> sistema.api.confirmarPedido "Confirmar dos unidades a $4.900"
+            sistema.api.confirmarPedido -> sistema.api.seguridad "Verificar identidad del cliente"
+            sistema.api.confirmarPedido -> sistema.api.modelos "Aceptar y fijar de forma atómica dos unidades a $4.900"
+            sistema.panel -> sistema.api.gestionProductos "Solicitar el cambio del catálogo a $5.100 durante el registro"
+            sistema.api.gestionProductos -> sistema.api.seguridad "Verificar encargado y propiedad del producto"
+            sistema.api.gestionProductos -> sistema.api.validacion "Validar nuevo precio"
+            sistema.api.confirmarPedido -> sistema.api.registroPedidos "Entregar los valores fijados y el total de $9.800"
+            sistema.api.registroPedidos -> sistema.baseDatos "Completar pedido y líneas por $9.800 y habilitar la entrega del número"
+            sistema.api.gestionProductos -> sistema.api.modelos "Aplicar el nuevo precio al menú del local"
+            sistema.api.modelos -> sistema.baseDatos "Guardar $5.100 para compras posteriores"
+            autoLayout tb
+        }
+
+        dynamic sistema.api "DIN04_Indisponible" "Producto pausado antes de confirmar" {
+            title "Producto pausado antes de confirmar"
+            sistema.clientesMovil -> sistema.api.confirmarPedido "Enviar carrito con un producto previamente disponible"
+            sistema.api.confirmarPedido -> sistema.api.seguridad "Verificar la identidad"
+            sistema.api.confirmarPedido -> sistema.api.modelos "Detectar el producto pausado y rechazar la confirmación para que el cliente corrija el carrito"
+            autoLayout tb
+        }
+
+        dynamic sistema.api "DIN05_Comprobante" "Consultar el comprobante y denegar acceso ajeno" {
+            title "Consultar el comprobante y denegar acceso ajeno"
+            sistema.clientesWeb -> sistema.api.consultarPedidos "Cliente titular solicita su comprobante"
+            sistema.api.consultarPedidos -> sistema.api.seguridad "Resolver identidad del cliente"
+            sistema.api.consultarPedidos -> sistema.api.registroPedidos "Buscar por número y titular"
+            sistema.api.registroPedidos -> sistema.baseDatos "Leer líneas históricas y total de $9.800"
+            sistema.panel -> sistema.api.consultarPedidos "Encargado A abre el pedido recibido"
+            sistema.api.consultarPedidos -> sistema.api.seguridad "Resolver el local A de la cuenta"
+            sistema.api.consultarPedidos -> sistema.api.registroPedidos "Buscar por número y local A"
+            sistema.api.registroPedidos -> sistema.baseDatos "Leer el mismo comprobante"
+            sistema.panel -> sistema.api.consultarPedidos "Encargado B intenta abrir el mismo número"
+            sistema.api.consultarPedidos -> sistema.api.seguridad "Resolver el local B de la cuenta"
+            sistema.api.consultarPedidos -> sistema.api.registroPedidos "Restringir la búsqueda al local B"
+            sistema.api.registroPedidos -> sistema.baseDatos "Consulta sin coincidencia autorizada; el detalle no se entrega"
             autoLayout tb
         }
 
