@@ -1,6 +1,8 @@
 # FoodPlease · Entrega 7
 
-La rama del capítulo 13 conecta el catálogo de clientes con Django. Para iniciar la API y las vistas móvil y web, sigue [la guía del capítulo 13](docs/entorno/Capitulo13.md).
+Para ejecutar la versión actual con las dos cuentas de prueba y el editor de precios, sigue [la guía del panel](docs/entorno/Capitulo13_panel.md).
+
+La primera versión del capítulo 13 conecta el catálogo de clientes con Django. Para iniciar la API y las vistas móvil y web, sigue [la guía del capítulo 13](docs/entorno/Capitulo13.md).
 
 ## Antecedentes de la entrega 6
 

@@ -10,8 +10,8 @@ STATE = ROOT / '.foodplease'
 MANAGE = ROOT / 'lab/sp01/backend/manage.py'
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in {'init','serve','check','test','seed'}:
-        raise SystemExit('Uso: python scripts/lab.py init|seed|serve|check|test')
+    if len(sys.argv) != 2 or sys.argv[1] not in {'init','serve','check','test','seed','cuentas'}:
+        raise SystemExit('Uso: python scripts/lab.py init|seed|serve|check|test|cuentas')
     action = sys.argv[1]
     envfile = ROOT / '.env'
     if action == 'init' and not envfile.exists():
@@ -29,7 +29,7 @@ def main():
                SP01_DATABASE=str(STATE/'sp01.sqlite3'), SP01_MEDIA_ROOT=str(STATE/'media'),
                DJANGO_SETTINGS_MODULE='crud.settings')
     args = {'init':['migrate','--noinput'], 'check':['check'], 'seed':['seed_lab', str(ROOT/'docs/arquitectura/paquetes/VS01/datos.json')],
-            'serve':['runserver','127.0.0.1:8000','--noreload'], 'test':['test','apps.menu']}
+            'cuentas':['cuentas_lab'], 'serve':['runserver','127.0.0.1:8000','--noreload'], 'test':['test','apps.menu']}
     subprocess.run([sys.executable, str(MANAGE), *args[action]], cwd=MANAGE.parent,
                    env=env, check=True)
 
