@@ -1,4 +1,4 @@
-// FoodPlease | Capítulo 6 | Revisión del 11 de diciembre de 2026.
+// FoodPlease | Capítulo 7 | Revisión del 11 de diciembre de 2026.
 // Base: MVP01 v0.1, Plan de incrementos v0.1 y ADR01–ADR06.
 // C2_Prototipo y C3_GestionMenu documentan la entrega 6.
 // INC01 / VS01–VS02: menú compartido, CA01–CA03. SP01 es evidencia parcial del catálogo.
@@ -60,10 +60,10 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
                 catalogo = component "Consulta del catálogo" "Ofrecerá locales y productos disponibles a clientes web y móvil mediante respuestas JSON." "Endpoints de consulta / DRF" {
                     tags "Futuro"
                 }
-                gestionProductos = component "Gestión del menú por API" "Atenderá altas, consultas, cambios y bajas del local autenticado. Asignará el local propietario en el servidor." "Vistas de API / DRF" {
+                gestionProductos = component "Gestión del menú por API" "Creará productos para el local asociado al encargado. Limitará consulta, edición, pausa, reactivación y baja al conjunto de productos de ese local." "Vistas de API / DRF" {
                     tags "Futuro"
                 }
-                validacion = component "Validación y serialización" "Validará entradas y campos editables, precio, disponibilidad y datos del producto antes de guardar." "Serializers / DRF" {
+                validacion = component "Validación y serialización" "Validará precio, categoría, disponibilidad y campos editables del producto. La identidad del propietario procede del servidor." "Serializers / DRF" {
                     tags "Futuro"
                 }
                 seguridad = component "Autenticación y autorización" "Comprobará identidad y rol. Resolverá en el servidor el cliente autenticado o el local asignado al encargado para limitar cada operación. El mecanismo de sesión o token queda por acordar." "Django auth / permisos DRF" {
@@ -72,13 +72,13 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
                 modelos = component "Modelos del menú" "Reutilizará Local, Categoria y Producto y sus relaciones; adaptará descripción e imagen cuando corresponda." "ORM de Django / modelos del CRUD previo" {
                     tags "Privado,Futuro"
                 }
-                confirmarPedido = component "Confirmación del pedido" "Recibirá productos, cantidades y precios vistos. Verificará cliente, carrito no vacío, cantidades positivas, un solo local, disponibilidad y precios vigentes al confirmar. Si cambió un precio, devolverá el nuevo importe para reconfirmar. Si un producto está pausado, rechazará la compra. Solo devolverá el número tras guardar el pedido." "Servicio de aplicación Django / DRF" {
+                confirmarPedido = component "Confirmación del pedido" "Coordinará la confirmación. Verificará cliente, carrito de un local, cantidades positivas y oferta vigente. Calculará el total en CLP. Un precio distinto exige reconfirmación y un producto pausado impide la compra. Entregará el número tras completar la transacción." "Servicio de aplicación Django / DRF" {
                     tags "Futuro"
                 }
-                consultarPedidos = component "Consulta de pedidos" "Permitirá al cliente reabrir su comprobante y al encargado listar y abrir pedidos recibidos por su local. Aplicará el mismo alcance de acceso al listado y a la consulta por identificador." "Consultas Django / DRF" {
+                consultarPedidos = component "Consulta de pedidos" "Resolverá el titular o local autorizado antes de consultar. Aplicará ese filtro al listado y al detalle por número. Entregará el comprobante con los precios históricos." "Consultas Django / DRF" {
                     tags "Futuro"
                 }
-                registroPedidos = component "Registro histórico de pedidos" "Guardará en una transacción el número, cliente, local, estado Recibido, total en CLP y líneas con producto, cantidad y precio unitario aceptado. La consulta reconstruirá el comprobante con los valores registrados en la compra." "Modelos Pedido y Línea de pedido / ORM Django" {
+                registroPedidos = component "Registro histórico de pedidos" "Escribirá cabecera y líneas en la transacción coordinada por Confirmación. Conservará número, titular, local, estado Recibido, cantidades, precios aceptados y total. Leerá los valores históricos al recuperar el comprobante." "Modelos Pedido y Línea de pedido / ORM Django" {
                     tags "Privado,Futuro"
                 }
                 administracion = component "Administración inicial" "Permitirá preparar cuentas, locales y categorías con permisos de administración." "Django Admin" {
@@ -154,7 +154,7 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
         sistema.api.gestionProductos -> sistema.api.validacion "Validará datos editables" "Serializers" {
             tags "Futuro"
         }
-        sistema.api.gestionProductos -> sistema.api.modelos "Consultará o modificará el menú autorizado" "ORM de Django" {
+        sistema.api.gestionProductos -> sistema.api.modelos "Filtrará por el local autorizado antes de leer o escribir" "ORM de Django" {
             tags "Futuro"
         }
         sistema.api.catalogo -> sistema.api.modelos "Consultará únicamente el catálogo publicable" "ORM de Django" {
@@ -195,10 +195,10 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
         sistema.api.confirmarPedido -> sistema.api.seguridad "Exigirá un cliente autenticado" "Llamada interna" {
             tags "Futuro"
         }
-        sistema.api.confirmarPedido -> sistema.api.modelos "Comprobará local, disponibilidad y precio vigente al escribir" "Llamada interna" {
+        sistema.api.confirmarPedido -> sistema.api.modelos "Leerá la oferta vigente para validar y calcular el total" "Llamada interna" {
             tags "Futuro"
         }
-        sistema.api.confirmarPedido -> sistema.api.registroPedidos "Calculará el total en servidor y registrará la compra aceptada" "Llamada interna" {
+        sistema.api.confirmarPedido -> sistema.api.registroPedidos "Entregará las líneas valoradas y el total para una escritura conjunta" "Llamada interna" {
             tags "Futuro"
         }
         sistema.api.consultarPedidos -> sistema.api.seguridad "Obtendrá el cliente o el local autorizado a partir de la sesión o credencial" "Llamada interna" {
@@ -281,9 +281,9 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
             include encargado sistema.panel.accesoDemo sistema.panel.gestionMenu sistema.panel.formularios sistema.panel.accionesDemo sistema.panel.catalogoDemo
             autoLayout tb
         }
-        component sistema.api "C3_API_Django" "Diseño futuro del backend: catálogo, gestión del menú, validación, permisos y modelos del CRUD reutilizado." {
+        component sistema.api "C3_API_Django" "INC01, VS01–VS02. Propiedad del producto, escritura del menú y lectura del catálogo disponible." {
             title "C3 - API Django propuesta: catálogo y menú"
-            include administrador sistema.panel sistema.clientesWeb sistema.clientesMovil sistema.api.catalogo sistema.api.gestionProductos sistema.api.validacion sistema.api.seguridad sistema.api.modelos sistema.api.administracion sistema.baseDatos
+            include sistema.panel sistema.clientesWeb sistema.clientesMovil sistema.api.catalogo sistema.api.gestionProductos sistema.api.validacion sistema.api.seguridad sistema.api.modelos sistema.baseDatos
             autoLayout tb
         }
         component sistema.api "C3_Pedidos" "INC02: confirmación y consulta del pedido. CA05–CA08. Responsabilidades propuestas dentro del backend compartido." {
