@@ -1,13 +1,13 @@
 # FoodPlease · Arquitectura como código
 
-**Capítulo 4 · Entrega 7 · 11 de diciembre de 2026.** El archivo FoodPlease.dsl contiene un workspace Structurizr con ocho vistas. Para incorporarlo al proyecto se propone la carpeta docs/arquitectura/ junto con este README. La actualización parte del DSL previamente validado para las tres interfaces de la entrega 6.
+**Capítulo 5 · Entrega 7 · 11 de diciembre de 2026.** El archivo FoodPlease.dsl contiene un workspace Structurizr con ocho vistas. Para incorporarlo al proyecto se propone la carpeta docs/arquitectura/ junto con este README. La actualización parte del DSL previamente validado para las tres interfaces de la entrega 6.
 
 ## Lectura del modelo
 
 | Para revisar | Abrir | Alcance |
 |---|---|---|
-| Quién obtiene valor | C1_Borrador | Cliente, encargado y FoodPlease. Vista inicial para la revisión del capítulo 5. |
-| Cómo se amplía el contexto | C1_Contexto | Incluye preparación administrativa, pagos y reparto. Los dos últimos pertenecen a una evolución posterior al MVP. |
+| Quién obtiene valor | C1_Contexto | Cliente, encargado y FoodPlease. [Diagrama](C1_Contexto.svg) y [ficha de contexto y trazabilidad](C1_Contexto.md). |
+| Cómo se amplía el contexto | C1_Contexto_Ampliado | Incluye preparación administrativa, pagos y reparto. Los dos últimos pertenecen a una evolución posterior al MVP. |
 | Qué se puede ejecutar en la entrega 6 | C2_Prototipo y C3_GestionMenu | Tres interfaces de demostración y estructura del panel React. |
 | Qué se propone integrar | C2_Contenedores y D1_API_Gateway | Tres interfaces independientes, API Django y persistencia compartida. D1 ubica el gateway en la entrada común. El dispositivo móvil representa la ejecución híbrida prevista. |
 | Quién publica la oferta | C3_API_Django | Gestión del menú, propiedad del local y consulta del catálogo publicable. |
@@ -38,7 +38,7 @@ java -jar $structurizrWar export -workspace .\FoodPlease.dsl -format mermaid -ou
 
 ## Preguntas para los capítulos siguientes
 
-- **C1.** ¿La preparación de cuentas por el administrador necesita aparecer en el contexto del MVP o basta con documentarla como condición de la demostración?
+- **C1.** Las cuentas se preparan antes de la demostración. El administrador figura como apoyo en el contexto ampliado. Revisar si el alcance incorpora un flujo de provisión de cuentas.
 - **C2 y despliegue.** ¿Cómo se materializarán la ejecución híbrida y la entrada HTTPS del proveedor elegido?
 - **C3 y contratos.** ¿Cómo se comunican el cambio de precio y la indisponibilidad al carrito? ¿Qué mecanismo mantendrá coherentes la validación de precios y la escritura si el menú cambia durante la confirmación?
 - **Vistas dinámicas.** ¿Qué secuencia mostrará primero el rechazo por cambio de precio y después el pedido válido que cliente y encargado pueden consultar?

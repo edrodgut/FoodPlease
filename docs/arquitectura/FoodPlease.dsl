@@ -1,4 +1,4 @@
-// FoodPlease | Capítulo 4 | Revisión del 11 de diciembre de 2026.
+// FoodPlease | Capítulo 5 | Revisión del 11 de diciembre de 2026.
 // Base: MVP01 v0.1, Plan de incrementos v0.1 y ADR01–ADR06.
 // C2_Prototipo y C3_GestionMenu documentan la entrega 6.
 // INC01 / VS01–VS02: menú compartido, CA01–CA03. SP01 es evidencia parcial del catálogo.
@@ -12,8 +12,8 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
     !impliedRelationships false
 
     model {
-        encargado = person "Encargado del local" "Usa el panel de su local. En el MVP administrará su menú y consultará los pedidos que reciba."
-        cliente = person "Cliente" "Explora el prototipo web o móvil. En el MVP podrá confirmar y consultar sus propios pedidos."
+        encargado = person "Encargado del local" "Responsable de la oferta y de los pedidos recibidos por su local."
+        cliente = person "Cliente" "Persona que elige productos y realiza un pedido a un local."
         administrador = person "Administrador de FoodPlease" "Preparará cuentas, locales y categorías en Django Admin." {
             tags "Futuro"
         }
@@ -24,7 +24,7 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
             tags "SistemaExterno,Futuro"
         }
 
-        sistema = softwareSystem "FoodPlease" "El MVP propuesto conecta el menú de cada local con las compras web y móvil. Cliente y local comparten un comprobante persistente." {
+        sistema = softwareSystem "FoodPlease" "Publica el menú vigente y registra pedidos de un solo local. Conserva el comprobante para el cliente y el local destinatario." {
             tags "SistemaEvaluado"
 
             panel = container "Panel web de locales" "Frontend independiente y adaptable. Presenta acceso de demostración, menú, filtros, editor y confirmaciones simuladas. npm run preview:locales; puerto local 5175." "React / Tailwind CSS / Vite" {
@@ -91,8 +91,8 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
         }
 
         // C1: contexto. Las relaciones futuras no describen capacidades actuales.
-        cliente -> sistema "Consultará el menú, confirmará pedidos y abrirá sus comprobantes"
-        encargado -> sistema "Publicará su menú y consultará los pedidos de su local"
+        cliente -> sistema "Consulta el menú, confirma su pedido y accede a su comprobante"
+        encargado -> sistema "Actualiza su menú y consulta los pedidos recibidos"
         administrador -> sistema "Preparará cuentas, locales y categorías" {
             tags "Futuro"
         }
@@ -255,13 +255,13 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
     }
 
     views {
-        systemContext sistema "C1_Borrador" "Contexto del MVP01: actores de VS01–VS04 y sus objetivos en FoodPlease." {
+        systemContext sistema "C1_Contexto" "Alcance propuesto para la entrega 7. Cliente y encargado interactúan con FoodPlease en VS01–VS04. Las cuentas de demostración se preparan previamente." {
             title "C1 - Contexto del MVP de menú y pedidos"
             include sistema cliente encargado
             autoLayout tb
         }
-        systemContext sistema "C1_Contexto" "Contexto de la solución objetivo. Pagos externos y repartidores corresponden a una ampliación posterior al MVP." {
-            title "C1 - Contexto de FoodPlease"
+        systemContext sistema "C1_Contexto_Ampliado" "Contexto de la solución objetivo. Pagos externos y repartidores corresponden a una ampliación posterior al MVP." {
+            title "C1 - Contexto ampliado de FoodPlease"
             include *
             autoLayout tb
         }
