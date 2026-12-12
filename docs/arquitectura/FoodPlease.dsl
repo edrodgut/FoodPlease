@@ -72,7 +72,7 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
                 modelos = component "Modelos del menú" "Reutilizará Local, Categoria y Producto y sus relaciones; adaptará descripción e imagen cuando corresponda." "ORM de Django / modelos del CRUD previo" {
                     tags "Privado,Futuro"
                 }
-                confirmarPedido = component "Confirmación del pedido" "Coordinará la confirmación. Verificará cliente, carrito de un local, cantidades positivas y oferta vigente. Calculará el total en CLP. Un precio distinto exige reconfirmación y un producto pausado impide la compra. Entregará el número tras completar la transacción." "Servicio de aplicación Django / DRF" {
+                confirmarPedido = component "Confirmación del pedido" "Coordinará la confirmación. Verificará cliente, carrito de un local, cantidades positivas y oferta vigente. Calculará el total en CLP. Un cambio previo a la aceptación exige reconfirmación. Al aceptar, fijará los precios de las líneas. Una edición concurrente posterior conservará el importe del pedido en curso. Un producto pausado antes de aceptar impide la compra. Entregará el número tras completar la transacción." "Servicio de aplicación Django / DRF" {
                     tags "Futuro"
                 }
                 consultarPedidos = component "Consulta de pedidos" "Resolverá el titular o local autorizado antes de consultar. Aplicará ese filtro al listado y al detalle por número. Entregará el comprobante con los precios históricos." "Consultas Django / DRF" {

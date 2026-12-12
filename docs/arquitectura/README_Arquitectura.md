@@ -40,7 +40,7 @@ java -jar $structurizrWar export -workspace .\FoodPlease.dsl -format mermaid -ou
 
 - **C1.** Las cuentas se preparan antes de la demostración. El administrador figura como apoyo en el contexto ampliado. Revisar si el alcance incorpora un flujo de provisión de cuentas.
 - **C2 y despliegue.** ¿Cómo se materializarán la ejecución híbrida y la entrada HTTPS del proveedor elegido?
-- **C3 y contratos.** ¿Cómo se comunican el cambio de precio y la indisponibilidad al carrito? ¿Qué mecanismo mantendrá coherentes la validación de precios y la escritura si el menú cambia durante la confirmación?
+- **C3 y contratos.** ¿Cómo se comunican el cambio de precio y la indisponibilidad al carrito? El precio se fija al aceptar la confirmación. ¿Qué mecanismo SQL garantizará ese punto de aceptación frente a una edición concurrente?
 - **Vistas dinámicas.** ¿Qué secuencia mostrará primero el rechazo por cambio de precio y después el pedido válido que cliente y encargado pueden consultar?
 
 La ficha MVP01 y el plan de incrementos son la referencia funcional. El contraste con la propuesta efectiva de semana 10 sigue pendiente. [Ficha del MVP](https://chatgpt.com/library?file_id=libfile_ba3ae51ab1048191b97aa8f34ff3c75e&account_id=personal) · [Plan de incrementos](https://chatgpt.com/library?file_id=libfile_d7760ddd5e048191a3060c875ab95d9d&account_id=personal)
