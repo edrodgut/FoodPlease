@@ -1,6 +1,6 @@
 # FoodPlease · Arquitectura como código
 
-**Capítulo 5 · Entrega 7 · 11 de diciembre de 2026.** El archivo FoodPlease.dsl contiene un workspace Structurizr con ocho vistas. Para incorporarlo al proyecto se propone la carpeta docs/arquitectura/ junto con este README. La actualización parte del DSL previamente validado para las tres interfaces de la entrega 6.
+**Capítulo 6 · Entrega 7 · 11 de diciembre de 2026.** El archivo FoodPlease.dsl contiene un workspace Structurizr con ocho vistas. Para incorporarlo al proyecto se propone la carpeta docs/arquitectura/ junto con este README. La actualización parte del DSL previamente validado para las tres interfaces de la entrega 6.
 
 ## Lectura del modelo
 
@@ -9,7 +9,7 @@
 | Quién obtiene valor | C1_Contexto | Cliente, encargado y FoodPlease. [Diagrama](C1_Contexto.svg) y [ficha de contexto y trazabilidad](C1_Contexto.md). |
 | Cómo se amplía el contexto | C1_Contexto_Ampliado | Incluye preparación administrativa, pagos y reparto. Los dos últimos pertenecen a una evolución posterior al MVP. |
 | Qué se puede ejecutar en la entrega 6 | C2_Prototipo y C3_GestionMenu | Tres interfaces de demostración y estructura del panel React. |
-| Qué se propone integrar | C2_Contenedores y D1_API_Gateway | Tres interfaces independientes, API Django y persistencia compartida. D1 ubica el gateway en la entrada común. El dispositivo móvil representa la ejecución híbrida prevista. |
+| Qué se propone integrar | C2_Contenedores y D1_API_Gateway | [Diagrama C2](C2_Contenedores.svg) y [catálogo, contratos y trazabilidad](C2_Contenedores.md). D1 ubica el gateway en la entrada común. El dispositivo móvil representa la ejecución híbrida prevista. |
 | Quién publica la oferta | C3_API_Django | Gestión del menú, propiedad del local y consulta del catálogo publicable. |
 | Quién confirma y recibe el pedido | C3_Pedidos | Validación de la compra, escritura transaccional del detalle histórico y lectura limitada por titular o local. |
 

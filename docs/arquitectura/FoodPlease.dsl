@@ -1,4 +1,4 @@
-// FoodPlease | Capítulo 5 | Revisión del 11 de diciembre de 2026.
+// FoodPlease | Capítulo 6 | Revisión del 11 de diciembre de 2026.
 // Base: MVP01 v0.1, Plan de incrementos v0.1 y ADR01–ADR06.
 // C2_Prototipo y C3_GestionMenu documentan la entrega 6.
 // INC01 / VS01–VS02: menú compartido, CA01–CA03. SP01 es evidencia parcial del catálogo.
@@ -27,7 +27,7 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
         sistema = softwareSystem "FoodPlease" "Publica el menú vigente y registra pedidos de un solo local. Conserva el comprobante para el cliente y el local destinatario." {
             tags "SistemaEvaluado"
 
-            panel = container "Panel web de locales" "Frontend independiente y adaptable. Presenta acceso de demostración, menú, filtros, editor y confirmaciones simuladas. npm run preview:locales; puerto local 5175." "React / Tailwind CSS / Vite" {
+            panel = container "Panel web de locales" "Panel adaptable. En la entrega 6 simula la gestión del menú. En el MVP permitirá mantener la oferta y abrir los pedidos recibidos por el local." "React / Tailwind CSS / Vite" {
                 tags "Frontend,Prototipo,Foco"
 
                 accesoDemo = component "Acceso de demostración" "Selecciona un local ficticio y abre o cierra la vista del panel. No autentica ni verifica permisos reales." "LocalPanel.tsx / session y estado React" {
@@ -47,14 +47,14 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
                 }
             }
 
-            clientesWeb = container "Web de clientes" "Frontend independiente con catálogo, restaurantes, productos, carrito, perfil y flujos de prueba. npm run preview:web; puerto local 5174." "React / Tailwind CSS / Vite" {
+            clientesWeb = container "Web de clientes" "Canal web del cliente. En la entrega 6 ofrece navegación de prueba. En el MVP permitirá elegir productos, preparar el carrito, confirmar y consultar compras propias." "React / Tailwind CSS / Vite" {
                 tags "Frontend,Prototipo"
             }
-            clientesMovil = container "Aplicación móvil de clientes" "Entrada independiente con presentación móvil y las mismas funciones principales previstas que la web. En entrega 6 es web. Para el MVP se prevé una compilación híbrida con framework por decidir. npm run preview:mobile; puerto local 5173." "React / Tailwind CSS / Vite; prototipo web móvil" {
+            clientesMovil = container "Aplicación móvil de clientes" "Canal móvil con el mismo catálogo y flujo de compra que la web. El prototipo funciona en navegador. El MVP prevé empaquetado híbrido." "React / Tailwind CSS; framework híbrido por decidir" {
                 tags "Frontend,Prototipo"
             }
 
-            api = container "API de FoodPlease" "Backend compartido propuesto. Reutilizará y actualizará el CRUD anterior; validará operaciones y permisos y ofrecerá catálogo y pedidos compartidos. No está conectado al prototipo publicado." "Django actualizado / Django REST framework" {
+            api = container "API de FoodPlease" "Backend propuesto. Autorizará por cliente o local, validará oferta y precios vigentes, calculará el total y registrará el pedido y sus líneas en una transacción." "Django actualizado / Django REST framework" {
                 tags "Backend,Futuro"
 
                 catalogo = component "Consulta del catálogo" "Ofrecerá locales y productos disponibles a clientes web y móvil mediante respuestas JSON." "Endpoints de consulta / DRF" {
@@ -270,9 +270,9 @@ workspace "FoodPlease" "Interfaces independientes y arquitectura propuesta para 
             include cliente encargado sistema.panel sistema.clientesWeb sistema.clientesMovil
             autoLayout tb
         }
-        container sistema "C2_Contenedores" "Arquitectura objetivo: frontends paralelos consumen Django. El API Gateway se anota en las relaciones y se muestra como infraestructura en D1." {
+        container sistema "C2_Contenedores" "MVP propuesto, VS01–VS04. Las tres aplicaciones acceden a la API común; Django controla la autorización y la escritura de pedidos. D1 detalla la entrada HTTPS." {
             title "C2 - Aplicaciones y datos de la integración propuesta"
-            include cliente encargado administrador sistema.panel sistema.clientesWeb sistema.clientesMovil sistema.api sistema.baseDatos
+            include cliente encargado sistema.panel sistema.clientesWeb sistema.clientesMovil sistema.api sistema.baseDatos
             autoLayout tb
             default
         }
