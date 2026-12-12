@@ -73,3 +73,7 @@ Sigue [PUBLICACION_GITHUB.md](docs/PUBLICACION_GITHUB.md). Al preparar este paqu
 Las vistas provienen de `FoodPlease.zip`, archivo exportado desde Figma Make. Los cuatro productos ilustrativos y sus referencias fotográficas se recuperaron de la versión previa del mismo mockup; las direcciones, horarios y distancias de esta copia son ficticios. Se conserva la referencia de diseño en [Figma Make](https://www.figma.com/make/zKua7qp6w0HeS2RmiKXvyl/Food-Delivery-App).
 
 La exportación administrada de Figma queda intacta. Este proyecto es una adaptación independiente para ejecutar y entregar el prototipo. No incluye los servicios privados ni la configuración administrada de Figma/Payload. No se añadió una licencia de redistribución.
+
+## Entorno de integración
+
+[Capítulo 12: instalación en VS Code, inicio y preflight](docs/entorno/Capitulo12.md).

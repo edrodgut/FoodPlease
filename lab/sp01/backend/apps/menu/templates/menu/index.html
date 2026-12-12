@@ -1,0 +1,55 @@
+{% extends 'menu/fragments/base.html' %}
+
+{% block title %}Productos del menú{% endblock %}
+
+{% block main-content %}
+<div class="page-heading">
+    <div>
+        <p class="local-name">{{ local.name }}</p>
+        <h1>Productos del menú</h1>
+    </div>
+    <a class="button" href="{% url 'menu:producto-create' %}">Agregar producto</a>
+</div>
+
+<nav class="filters" aria-label="Filtrar productos">
+    <a href="{% url 'menu:home' %}"{% if not solo_disponibles %} aria-current="page"{% endif %}>Todos</a>
+    <a href="{% url 'menu:home' %}?disponibles=1"{% if solo_disponibles %} aria-current="page"{% endif %}>Disponibles</a>
+</nav>
+
+{% if productos %}
+    <div class="card table-wrapper">
+        <table aria-label="Productos del local">
+            <thead>
+                <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Categoría</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col">Disponibilidad</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos %}
+                    <tr>
+                        <th scope="row">{{ producto.name }}</th>
+                        <td>{{ producto.categoria }}</td>
+                        <td class="price">$ {{ producto.precio }}</td>
+                        <td>{% include 'menu/fragments/disponibilidad.html' %}</td>
+                        <td>
+                            <div class="actions">
+                                <a href="{% url 'menu:producto-detail' producto.pk %}">Ver</a>
+                                <a href="{% url 'menu:producto-edit' producto.pk %}">Editar</a>
+                                <a href="{% url 'menu:producto-delete' producto.pk %}">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% elif solo_disponibles %}
+    <p class="card">El menú no tiene productos disponibles en este momento.</p>
+{% else %}
+    <p class="card">Agrega el primer producto del menú.</p>
+{% endif %}
+{% endblock %}
