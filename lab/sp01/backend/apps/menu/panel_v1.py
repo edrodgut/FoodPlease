@@ -70,12 +70,18 @@ def menu(request, pk=None):
         product = rows.filter(pk=pk).first()
         return JsonResponse(product) if product else missing
     data = body(request)
-    price = data.get("precio")
-    if set(data) != {"precio"} or type(price) is not int or not 100 <= price <= 1000000:
-        return error(400, "DATOS_INVALIDOS", "Ingresa un precio entero entre $100 y $1.000.000.")
+    if set(data) == {"disponible"}:
+        if type(data["disponible"]) is not bool:
+            return error(400, "DATOS_INVALIDOS", "La disponibilidad debe ser verdadera o falsa.")
+    elif set(data) == {"precio"}:
+        price = data["precio"]
+        if type(price) is not int or not 100 <= price <= 1000000:
+            return error(400, "DATOS_INVALIDOS", "Ingresa un precio entero entre $100 y $1.000.000.")
+    else:
+        return error(400, "DATOS_INVALIDOS", "Envía un único cambio de precio o disponibilidad.")
     try:
         with transaction.atomic():
-            if not scoped.filter(pk=pk).update(precio=price):
+            if not scoped.filter(pk=pk).update(**data):
                 return missing
             product = rows.get(pk=pk)
     except DatabaseError:

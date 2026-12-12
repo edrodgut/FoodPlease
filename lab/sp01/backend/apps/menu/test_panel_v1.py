@@ -71,3 +71,22 @@ class PanelTests(TestCase):
         with patch('django.db.models.query.QuerySet.update', side_effect=OperationalError):
             self.assertEqual(self.write('patch', self.product, {'precio':7300}).status_code, 503)
         self.assertEqual(Producto.objects.get(pk=41).precio, 4500)
+
+    def test_pause_and_reactivate_are_idempotent_and_preserve_price(self):
+        self.login('a')
+        original = self.client.get(self.product).json()
+        for available in (False, False, True, True):
+            expected = {**original, 'disponible': available}
+            self.assertEqual(self.write('patch', self.product, {'disponible': available}).json(), expected)
+            self.assertEqual(self.client.get('/api/v1/panel/productos/').json(), [expected])
+            self.assertEqual(self.client.get('/api/v1/productos/?local_id=1').json(), [expected] if available else [])
+        self.assertEqual(Producto.objects.get(pk=42).precio, 6200)
+
+    def test_availability_validation_and_ownership(self):
+        self.login('b')
+        self.assertEqual(self.write('patch', self.product, {'disponible': False}).status_code, 404)
+        self.login('a')
+        for invalid in (0, 'false', None):
+            self.assertEqual(self.write('patch', self.product, {'disponible': invalid}).status_code, 400)
+        self.assertEqual(self.write('patch', self.product, {'disponible': False, 'local_id': 2}).status_code, 400)
+        self.assertTrue(Producto.objects.get(pk=41).disponible)
