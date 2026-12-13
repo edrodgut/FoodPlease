@@ -4,7 +4,7 @@
 
 ## Antecedentes de la entrega 6
 
-Prototipo académico de vistas y navegación para APTC106, semana 9. Conserva las interfaces React/Tailwind del mockup y genera tres salidas independientes. Esta versión no es el MVP integrado.
+Prototipo de vistas y navegación. Conserva las interfaces React/Tailwind del mockup y genera tres salidas independientes. Esta versión no es el MVP integrado.
 
 ## Ejecutar en Windows, macOS o Linux
 
