@@ -1,0 +1,11 @@
+{% extends 'menu/fragments/base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block main-content %}
+<p><a href="{% url 'menu:home' %}">Volver al menú</a></p>
+<section class="card form-card">
+    <h1>{{ titulo }}</h1>
+    {% include 'menu/fragments/forms.html' with submit_label='Guardar producto' %}
+</section>
+{% endblock %}

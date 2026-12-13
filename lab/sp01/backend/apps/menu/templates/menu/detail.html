@@ -1,0 +1,22 @@
+{% extends 'menu/fragments/base.html' %}
+
+{% block title %}{{ producto.name }}{% endblock %}
+
+{% block main-content %}
+<p><a href="{% url 'menu:home' %}">Volver al menú</a></p>
+<section class="card form-card">
+    <h1>{{ producto.name }}</h1>
+    <dl class="details">
+        <dt>Categoría</dt>
+        <dd>{{ producto.categoria }}</dd>
+        <dt>Precio en CLP</dt>
+        <dd>$ {{ producto.precio }}</dd>
+        <dt>Disponibilidad</dt>
+        <dd>{% include 'menu/fragments/disponibilidad.html' %}</dd>
+    </dl>
+    <div class="actions">
+        <a class="button" href="{% url 'menu:producto-edit' producto.pk %}">Editar producto</a>
+        <a class="button secondary" href="{% url 'menu:producto-delete' producto.pk %}">Eliminar</a>
+    </div>
+</section>
+{% endblock %}

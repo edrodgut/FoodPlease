@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Panel del local{% endblock %} | FoodPlease</title>
+    <link rel="stylesheet" href="{% static 'foodplease/panel.css' %}">
+</head>
+<body>
+<header class="topbar">
+    <nav class="container navigation" aria-label="Navegación principal">
+        <a class="brand" href="{% if request.user.is_authenticated %}{% url 'menu:home' %}{% else %}{% url 'menu:log-in' %}{% endif %}">FoodPlease</a>
+        {% if request.user.is_authenticated %}
+            <form method="post" action="{% url 'menu:log-out' %}">
+                {% csrf_token %}
+                <button type="submit" class="button secondary">Cerrar sesión</button>
+            </form>
+        {% endif %}
+    </nav>
+</header>
+<main class="container">
+    {% block main-content %}{% endblock %}
+</main>
+</body>
+</html>

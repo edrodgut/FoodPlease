@@ -1,0 +1,312 @@
+[
+  {
+    "id": "V01",
+    "bloque": "BC01",
+    "actor": "encargado_A",
+    "canal": null,
+    "metodo": "GET",
+    "ruta": "/api/v1/sesion/",
+    "entrada": null,
+    "status": 200,
+    "esquema": null,
+    "esperado": {
+      "usuario_id": 101,
+      "rol": "encargado",
+      "local_id": 1
+    },
+    "condicion": "Sesión válida preparada."
+  },
+  {
+    "id": "V02",
+    "bloque": "BC01",
+    "actor": "anonimo",
+    "canal": null,
+    "metodo": "GET",
+    "ruta": "/api/v1/sesion/",
+    "entrada": null,
+    "status": 401,
+    "esquema": "Error",
+    "esperado": {
+      "codigo": "SESION_INVALIDA"
+    },
+    "condicion": ""
+  },
+  {
+    "id": "V03",
+    "bloque": "BC01",
+    "actor": "cliente",
+    "canal": null,
+    "metodo": "GET",
+    "ruta": "/api/v1/sesion/",
+    "entrada": null,
+    "status": 200,
+    "esquema": null,
+    "esperado": {
+      "usuario_id": 201,
+      "rol": "cliente",
+      "local_id": null
+    },
+    "condicion": ""
+  },
+  {
+    "id": "V04",
+    "bloque": "BC03",
+    "actor": "cliente",
+    "canal": "web",
+    "metodo": "GET",
+    "ruta": "/api/v1/productos/?local_id=1&categoria_id=3",
+    "entrada": null,
+    "status": 200,
+    "esquema": "Catalogo",
+    "esperado": [
+      {
+        "id": 41,
+        "local_id": 1,
+        "categoria_id": 3,
+        "nombre": "Hamburguesa",
+        "precio": 4500,
+        "disponible": true
+      }
+    ],
+    "condicion": "Lectura inicial desde web."
+  },
+  {
+    "id": "V05",
+    "bloque": "BC02",
+    "actor": "encargado_A",
+    "canal": null,
+    "metodo": "PATCH",
+    "ruta": "/api/v1/panel/productos/41/",
+    "entrada": {
+      "precio": 4900
+    },
+    "status": 200,
+    "esquema": "Producto",
+    "esperado": {
+      "id": 41,
+      "local_id": 1,
+      "categoria_id": 3,
+      "nombre": "Hamburguesa",
+      "precio": 4900,
+      "disponible": true
+    },
+    "condicion": ""
+  },
+  {
+    "id": "V06",
+    "bloque": "BC02",
+    "actor": "encargado_B",
+    "canal": null,
+    "metodo": "PATCH",
+    "ruta": "/api/v1/panel/productos/41/",
+    "entrada": {
+      "precio": 7300
+    },
+    "status": 404,
+    "esquema": "Error",
+    "esperado": {
+      "codigo": "NO_ENCONTRADO"
+    },
+    "condicion": ""
+  },
+  {
+    "id": "V07",
+    "bloque": "BC02",
+    "actor": "cliente",
+    "canal": null,
+    "metodo": "PATCH",
+    "ruta": "/api/v1/panel/productos/41/",
+    "entrada": {
+      "precio": 7300
+    },
+    "status": 403,
+    "esquema": "Error",
+    "esperado": {
+      "codigo": "ROL_NO_PERMITIDO"
+    },
+    "condicion": ""
+  },
+  {
+    "id": "V08",
+    "bloque": "BC02",
+    "actor": "anonimo",
+    "canal": null,
+    "metodo": "PATCH",
+    "ruta": "/api/v1/panel/productos/41/",
+    "entrada": {
+      "precio": 7300
+    },
+    "status": 401,
+    "esquema": "Error",
+    "esperado": {
+      "codigo": "SESION_INVALIDA"
+    },
+    "condicion": ""
+  },
+  {
+    "id": "V09",
+    "bloque": "BC02",
+    "actor": "encargado_A",
+    "canal": null,
+    "metodo": "PATCH",
+    "ruta": "/api/v1/panel/productos/41/",
+    "entrada": {
+      "precio": -1
+    },
+    "status": 400,
+    "esquema": "Error",
+    "esperado": {
+      "codigo": "DATOS_INVALIDOS"
+    },
+    "condicion": ""
+  },
+  {
+    "id": "V10",
+    "bloque": "BC02",
+    "actor": "encargado_A",
+    "canal": null,
+    "metodo": "PATCH",
+    "ruta": "/api/v1/panel/productos/41/",
+    "entrada": {
+      "precio": 7300,
+      "local_id": 2
+    },
+    "status": 400,
+    "esquema": "Error",
+    "esperado": {
+      "codigo": "DATOS_INVALIDOS"
+    },
+    "condicion": ""
+  },
+  {
+    "id": "V11",
+    "bloque": "BC02",
+    "actor": "encargado_A",
+    "canal": null,
+    "metodo": "PATCH",
+    "ruta": "/api/v1/panel/productos/41/",
+    "entrada": {
+      "precio": 7300
+    },
+    "status": 503,
+    "esquema": "Error",
+    "esperado": {
+      "codigo": "TEMPORALMENTE_NO_DISPONIBLE"
+    },
+    "condicion": "En el entorno de prueba, provocar un fallo de almacenamiento antes del commit y restablecer el servicio antes de continuar."
+  },
+  {
+    "id": "V12",
+    "bloque": "BC02",
+    "actor": "encargado_A",
+    "canal": null,
+    "metodo": "GET",
+    "ruta": "/api/v1/panel/productos/41/",
+    "entrada": null,
+    "status": 200,
+    "esquema": "Producto",
+    "esperado": {
+      "id": 41,
+      "local_id": 1,
+      "categoria_id": 3,
+      "nombre": "Hamburguesa",
+      "precio": 4900,
+      "disponible": true
+    },
+    "condicion": "Nueva lectura independiente después de todos los rechazos y del fallo."
+  },
+  {
+    "id": "V13",
+    "bloque": "BC03",
+    "actor": "cliente",
+    "canal": "web",
+    "metodo": "GET",
+    "ruta": "/api/v1/productos/?local_id=1&categoria_id=3",
+    "entrada": null,
+    "status": 200,
+    "esquema": "Catalogo",
+    "esperado": [
+      {
+        "id": 41,
+        "local_id": 1,
+        "categoria_id": 3,
+        "nombre": "Hamburguesa",
+        "precio": 4900,
+        "disponible": true
+      }
+    ],
+    "condicion": "Sesión independiente; recargar el catálogo desde la interfaz indicada."
+  },
+  {
+    "id": "V14",
+    "bloque": "BC03",
+    "actor": "cliente",
+    "canal": "movil",
+    "metodo": "GET",
+    "ruta": "/api/v1/productos/?local_id=1&categoria_id=3",
+    "entrada": null,
+    "status": 200,
+    "esquema": "Catalogo",
+    "esperado": [
+      {
+        "id": 41,
+        "local_id": 1,
+        "categoria_id": 3,
+        "nombre": "Hamburguesa",
+        "precio": 4900,
+        "disponible": true
+      }
+    ],
+    "condicion": "Sesión independiente; recargar el catálogo desde la interfaz indicada."
+  },
+  {
+    "id": "V15",
+    "bloque": "BC03",
+    "actor": "cliente",
+    "canal": "web",
+    "metodo": "GET",
+    "ruta": "/api/v1/productos/?local_id=2",
+    "entrada": null,
+    "status": 200,
+    "esquema": "Catalogo",
+    "esperado": [
+      {
+        "id": 42,
+        "local_id": 2,
+        "categoria_id": 3,
+        "nombre": "Ensalada",
+        "precio": 6200,
+        "disponible": true
+      }
+    ],
+    "condicion": "El menú del otro local conserva su valor inicial."
+  },
+  {
+    "id": "V16",
+    "bloque": "BC01",
+    "actor": "encargado_A",
+    "canal": null,
+    "metodo": "DELETE",
+    "ruta": "/api/v1/sesion/",
+    "entrada": null,
+    "status": 204,
+    "esquema": null,
+    "esperado": null,
+    "condicion": "Cerrar la sesión preparada."
+  },
+  {
+    "id": "V17",
+    "bloque": "BC01",
+    "actor": "encargado_A",
+    "canal": null,
+    "metodo": "GET",
+    "ruta": "/api/v1/sesion/",
+    "entrada": null,
+    "status": 401,
+    "esquema": "Error",
+    "esperado": {
+      "codigo": "SESION_INVALIDA"
+    },
+    "condicion": "Reutilizar la sesión cerrada."
+  }
+]

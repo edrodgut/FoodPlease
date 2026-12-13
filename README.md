@@ -1,4 +1,8 @@
-# FoodPlease · Entrega 6
+# FoodPlease · Entrega 7
+
+[Instalación del MVP, despliegue, verificaciones y guion de demostración](docs/entorno/Cierre.md).
+
+## Antecedentes de la entrega 6
 
 Prototipo académico de vistas y navegación para APTC106, semana 9. Conserva las interfaces React/Tailwind del mockup y genera tres salidas independientes. Esta versión no es el MVP integrado.
 
@@ -18,7 +22,7 @@ Elige la interfaz que quieras revisar. Para abrir varias, usa una terminal por c
 | Clientes, presentación web | `npm run dev:web` | http://localhost:5174 |
 | Panel web para locales | `npm run dev:locales` | http://localhost:5175 |
 
-Abre la dirección correspondiente en el navegador. Detén cada proceso con Ctrl+C. No necesitas Python, Django, una base de datos, claves ni servicios de Figma para iniciar este prototipo. Las fotografías de Unsplash y la fuente de Google requieren conexión; hay imágenes de reserva y fuente del sistema.
+Abre la dirección correspondiente en el navegador. Detén cada proceso con Ctrl+C. En esta rama, las vistas de clientes requieren el backend Django en el puerto 8000. Las fotografías de Unsplash y la fuente de Google requieren conexión; hay imágenes de reserva y fuente del sistema.
 
 La interfaz móvil es un prototipo web con presentación de teléfono. Este paquete no genera APK, aplicación nativa ni instalador. Web y móvil comparten pantallas y comportamiento de demostración.
 
@@ -73,3 +77,7 @@ Sigue [PUBLICACION_GITHUB.md](docs/PUBLICACION_GITHUB.md). Al preparar este paqu
 Las vistas provienen de `FoodPlease.zip`, archivo exportado desde Figma Make. Los cuatro productos ilustrativos y sus referencias fotográficas se recuperaron de la versión previa del mismo mockup; las direcciones, horarios y distancias de esta copia son ficticios. Se conserva la referencia de diseño en [Figma Make](https://www.figma.com/make/zKua7qp6w0HeS2RmiKXvyl/Food-Delivery-App).
 
 La exportación administrada de Figma queda intacta. Este proyecto es una adaptación independiente para ejecutar y entregar el prototipo. No incluye los servicios privados ni la configuración administrada de Figma/Payload. No se añadió una licencia de redistribución.
+
+## Entorno de integración
+
+[Capítulo 12: instalación en VS Code, inicio y preflight](docs/entorno/Capitulo12.md).

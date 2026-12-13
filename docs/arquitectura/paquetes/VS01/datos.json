@@ -1,0 +1,47 @@
+{
+  "locales": [
+    {
+      "id": 1,
+      "nombre": "Local A"
+    },
+    {
+      "id": 2,
+      "nombre": "Local B"
+    }
+  ],
+  "cuentas": {
+    "encargado_A": {
+      "usuario_id": 101,
+      "rol": "encargado",
+      "local_id": 1
+    },
+    "encargado_B": {
+      "usuario_id": 102,
+      "rol": "encargado",
+      "local_id": 2
+    },
+    "cliente": {
+      "usuario_id": 201,
+      "rol": "cliente",
+      "local_id": null
+    }
+  },
+  "productos": [
+    {
+      "id": 41,
+      "local_id": 1,
+      "categoria_id": 3,
+      "nombre": "Hamburguesa",
+      "precio": 4500,
+      "disponible": true
+    },
+    {
+      "id": 42,
+      "local_id": 2,
+      "categoria_id": 3,
+      "nombre": "Ensalada",
+      "precio": 6200,
+      "disponible": true
+    }
+  ]
+}

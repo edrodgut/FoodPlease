@@ -1,0 +1,11 @@
+{% extends 'menu/fragments/base.html' %}
+
+{% block title %}Iniciar sesión{% endblock %}
+
+{% block main-content %}
+<section class="card form-card">
+    <h1>Panel del local</h1>
+    <p>Ingresa con tu cuenta de encargado para gestionar el menú.</p>
+    {% include 'menu/fragments/forms.html' with submit_label='Ingresar' %}
+</section>
+{% endblock %}

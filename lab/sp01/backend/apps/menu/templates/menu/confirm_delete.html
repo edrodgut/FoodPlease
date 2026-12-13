@@ -1,0 +1,15 @@
+{% extends 'menu/fragments/base.html' %}
+
+{% block title %}Eliminar producto{% endblock %}
+
+{% block main-content %}
+<section class="card form-card">
+    <h1>Eliminar producto</h1>
+    <p>Vas a eliminar <strong>{{ producto.name }}</strong> del menú.</p>
+    <form method="post" class="actions">
+        {% csrf_token %}
+        <button type="submit" class="button danger">Confirmar eliminación</button>
+        <a class="button secondary" href="{% url 'menu:producto-detail' producto.pk %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}
