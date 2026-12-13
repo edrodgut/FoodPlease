@@ -1,4 +1,4 @@
-# Alcance de la entrega 6
+# Alcance de Sumativa 3
 
 Fecha de preparación: 1 de diciembre de 2026.
 
