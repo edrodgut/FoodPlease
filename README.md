@@ -1,83 +1,109 @@
-# FoodPlease · Entrega 7
+# FoodPlease
 
-[Instalación del MVP, despliegue, verificaciones y guion de demostración](docs/entorno/Cierre.md).
+FoodPlease permite a los locales de comida publicar su menú y recibir pedidos desde dos canales de clientes: web y móvil. Los tres frontends comparten una API y un catálogo. El menú refleja el precio vigente al recargar; cada comprobante conserva el precio unitario que el cliente aceptó.
 
-## Antecedentes de la entrega 6
+## Arquitectura
 
-Prototipo de vistas y navegación. Conserva las interfaces React/Tailwind del mockup y genera tres salidas independientes. Esta versión no es el MVP integrado.
+| Componente | Responsabilidad | Ubicación |
+|---|---|---|
+| Clientes web y móvil | Consultar locales y productos disponibles, gestionar un carrito de un solo local, confirmar la compra y consultar pedidos propios. | [Entradas de React](src/entries) |
+| Panel de locales | Crear productos, editar precios, pausar o reactivar la oferta y consultar los pedidos recibidos por el local autenticado. | [LocalPanel.tsx](src/components/LocalPanel.tsx) |
+| API y persistencia | Autenticar sesiones, aplicar permisos por titular y local, validar la oferta y registrar cabecera y líneas de pedido en una transacción. | [Aplicación Django](lab/sp01/backend/apps/menu) |
+| Cliente Android | Empaquetar la interfaz móvil con Capacitor y conectarla al backend por HTTPS. | [Proyecto Android](android) |
 
-## Ejecutar en Windows, macOS o Linux
+React, TypeScript y Tailwind CSS implementan las interfaces. Vite genera tres compilaciones independientes en `dist/web`, `dist/mobile` y `dist/locales`. Django utiliza SQLite para el catálogo y los pedidos. Los importes son enteros en pesos chilenos (CLP). El flujo actual usa pago simulado.
 
-Instala Node.js 22.12 o superior y abre esta carpeta en VS Code. Desde una terminal:
+## Inicio rápido
 
-```bash
-npm ci
+Se necesitan Git, Python 3.12 y Node.js 22.12 o superior con npm. Ejecuta estos comandos en PowerShell:
+
+```powershell
+git clone https://github.com/edrodgut/FoodPlease.git
+cd FoodPlease
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lab.txt
+npm.cmd ci
+.\.venv\Scripts\python.exe scripts/lab.py init
+.\.venv\Scripts\python.exe scripts/lab.py seed
+.\.venv\Scripts\python.exe scripts/lab.py cuentas
 ```
 
-Elige la interfaz que quieras revisar. Para abrir varias, usa una terminal por comando:
+En macOS y Linux, crea el entorno con `python3.12 -m venv .venv` y usa `.venv/bin/python` y `npm` en los comandos siguientes. `init` genera la configuración local y aplica las migraciones. Ejecuta `seed` una vez sobre una base vacía. Con `cuentas` defines las contraseñas de los encargados `a@foodplease.demo` y `b@foodplease.demo` y del cliente `cliente@foodplease.demo`.
 
-| Interfaz | Comando | Dirección |
-| --- | --- | --- |
-| Clientes, presentación móvil | `npm run dev:mobile` | http://localhost:5173 |
-| Clientes, presentación web | `npm run dev:web` | http://localhost:5174 |
-| Panel web para locales | `npm run dev:locales` | http://localhost:5175 |
+Abre una terminal por proceso, siempre desde la raíz del repositorio.
 
-Abre la dirección correspondiente en el navegador. Detén cada proceso con Ctrl+C. En esta rama, las vistas de clientes requieren el backend Django en el puerto 8000. Las fotografías de Unsplash y la fuente de Google requieren conexión; hay imágenes de reserva y fuente del sistema.
+| Proceso | Comando en PowerShell | Acceso local |
+|---|---|---|
+| API | `.\.venv\Scripts\python.exe scripts/lab.py serve` | http://127.0.0.1:8000/api/v1/locales/ |
+| Cliente móvil en navegador | `npm.cmd run dev:mobile` | http://127.0.0.1:5173 |
+| Cliente web | `npm.cmd run dev:web` | http://127.0.0.1:5174 |
+| Panel de locales | `npm.cmd run dev:locales` | http://127.0.0.1:5175 |
 
-La interfaz móvil es un prototipo web con presentación de teléfono. Este paquete no genera APK, aplicación nativa ni instalador. Web y móvil comparten pantallas y comportamiento de demostración.
+Vite reenvía las peticiones a `/api/v1/` hacia Django en el puerto 8000. Para probar cliente y encargado simultáneamente, abre perfiles de navegador separados: las cookies de sesión se comparten entre puertos del mismo host. Los datos persisten en `.foodplease/sp01.sqlite3` entre reinicios.
 
-## Recorrer las vistas
+## API HTTP
 
-- Clientes: Inicio → restaurante → producto → carrito → confirmación → seguimiento simulado. También Explorar y Perfil → acceso/registro/recuperación.
-- Locales: abre «Probar con un local de demostración», selecciona un local y pulsa «Entrar a mi panel». Prueba filtros, «Nuevo producto», edición y confirmación de eliminación; después cierra sesión.
-- El panel muestra confirmaciones de prueba y conserva sus productos. No realiza escrituras, cambios de disponibilidad ni eliminaciones reales.
-- No hay enlaces entre la experiencia de clientes y el panel. Cada interfaz se inicia desde su propia dirección.
+Las rutas de la tabla son relativas a `/api/v1/`. Las operaciones de escritura utilizan una cookie de sesión cuando corresponde y protección CSRF. Obtén el token con `GET csrf/`, conserva las cookies y envía el valor de `csrfToken` en la cabecera `X-CSRFToken`. Obtén un token nuevo después de iniciar sesión.
 
-Consulta [el protocolo de navegación](docs/NAVEGACION.md) para el recorrido completo y las evidencias pendientes.
+| Operación | Método y ruta | Acceso |
+|---|---|---|
+| Consultar locales y oferta disponible | `GET locales/`, `GET productos/?local_id=1&categoria_id=3` | Público. El filtro de categoría es opcional. |
+| Iniciar, consultar y cerrar sesión | `POST sesion/`, `GET sesion/`, `DELETE sesion/` | El inicio recibe `correo` y `contrasena`. |
+| Listar o crear productos | `GET panel/productos/`, `POST panel/productos/` | Encargado. El servidor asigna el local desde la sesión. |
+| Consultar, actualizar o eliminar un producto | `GET`, `PATCH`, `DELETE panel/productos/{id}/` | Encargado del local. Cada PATCH modifica `precio` o `disponible`. Un producto con pedidos puede pausarse; la eliminación devuelve 409. |
+| Confirmar una compra | `POST pedidos/` | Cliente autenticado. Requiere `Idempotency-Key` con un UUID. |
+| Consultar pedidos propios | `GET pedidos/`, `GET pedidos/{id}/` | Cliente titular. |
+| Consultar pedidos recibidos | `GET panel/pedidos/`, `GET panel/pedidos/{id}/` | Encargado del local destinatario. |
 
-## Qué está implementado en esta entrega
+### Confirmación y cambios de precio
 
-Vistas, navegación, filtros y estado demostrativo del mockup. El cliente ya incluía simulaciones de carrito, acceso, pedido, pago y seguimiento; se conservaron para poder recorrer esas pantallas. Algunos estados de cliente se guardan en localStorage del navegador y del puerto utilizado. No equivalen a cuentas, pedidos ni pagos reales.
+Para confirmar dos unidades del producto 41 a $4.900, el cliente envía este cuerpo a `POST /api/v1/pedidos/`:
 
-El acceso a locales solo cambia la vista y el local ilustrativo en memoria. Acepta datos ficticios; no comprueba identidad. La separación visual y las compilaciones independientes no constituyen control de acceso: roles y propiedad del local se implementarán en el servidor en una etapa posterior.
-
-La integración futura conservará React/Tailwind y utilizará Django mediante una API compartida. El catálogo de este prototipo es una fixture estática; no se sincroniza entre interfaces.
-
-## Verificar y compilar
-
-```bash
-npm run check
-npm run build
+```json
+{
+  "lineas": [
+    { "producto_id": 41, "cantidad": 2, "precio_visto": 4900 }
+  ]
+}
 ```
 
-Se generan `dist/mobile`, `dist/web` y `dist/locales`. Cada directorio puede alojarse independientemente. Para revisar las compilaciones localmente:
+Si la oferta sigue vigente, la API responde **201** con el número de pedido, las líneas aceptadas y el total de **$9.800**. Si el precio cambió antes de aceptar, responde **409** con `PRECIO_MODIFICADO` y la cotización actualizada. El cliente debe revisar el total y confirmar de nuevo. Si el producto está pausado, la API devuelve `PRODUCTO_INDISPONIBLE`.
 
-```bash
-npm run preview:mobile
-npm run preview:web
-npm run preview:locales
+Una edición posterior del menú conserva los $9.800 en el comprobante. Si se pierde la respuesta de una compra ya aceptada, repetir la petición con la misma cuenta, clave y cuerpo devuelve **200** con el pedido original. Reutilizar esa clave para un cuerpo distinto devuelve **409** con `CLAVE_REUTILIZADA`.
+
+## Compilación y pruebas
+
+```powershell
+npm.cmd run build
+.\.venv\Scripts\python.exe scripts/lab.py check
+.\.venv\Scripts\python.exe scripts/lab.py test
+.\.venv\Scripts\python.exe scripts/verification/confirmacion_concurrente.py
 ```
 
-Ejecuta cada preview en una terminal diferente. Las direcciones son las mismas de la tabla. La compilación no publica nada en Internet.
+El build comprueba TypeScript y genera las tres salidas. Para inspeccionar los archivos compilados, ejecuta `npm.cmd run preview:web`, `preview:mobile` o `preview:locales` con el prefijo `npm.cmd run` y mantén la API activa. Las pruebas de Django usan una base de pruebas; el ensayo de concurrencia utiliza una base temporal y comprueba que una edición simultánea del catálogo conserva el total aceptado.
 
-## Organización
+## Despliegue web
 
-- `src/components`: interfaces derivadas del mockup.
-- `src/entries`: entrada independiente de móvil, web y locales.
-- `src/data`: tipos, catálogo ficticio y confirmaciones de demostración.
-- `docs`: alcance, recorridos, comprobaciones y guía de publicación.
-- `scripts/build.mjs`: compilación de las tres interfaces.
+El [Dockerfile](Dockerfile) compila las interfaces con Node y arranca Django con Gunicorn. WhiteNoise sirve sus recursos en `/web/`, `/mobile/` y `/locales/`. Construye la imagen desde la raíz con `docker build -t foodplease .`.
 
-## Publicar en GitHub
+| Configuración | Valor esperado |
+|---|---|
+| `DJANGO_SECRET_KEY` | Secreto persistente suministrado por el entorno. |
+| `FOODPLEASE_HOSTS` | Nombres de host permitidos, separados por comas, sin esquema ni ruta. |
+| `PORT` | Puerto HTTP interno del proceso. Por defecto, `8000`. |
+| `/data` | Volumen persistente con escritura para el usuario del contenedor. SQLite se almacena en `/data/foodplease.sqlite3`. |
 
-Sigue [PUBLICACION_GITHUB.md](docs/PUBLICACION_GITHUB.md). Al preparar este paquete no se publicó un repositorio ni se generó una URL pública. No es necesario crear un alojamiento web para ejecutar el código descargado.
+Configura una instancia con volumen y un punto de entrada HTTPS: los ajustes de despliegue activan cookies seguras para sesión y CSRF. Al arrancar, el contenedor aplica las migraciones. Los datos de muestra y las cuentas se cargan por separado. Para validar la persistencia, crea un pedido, reinicia la instancia conservando el volumen y vuelve a abrir el comprobante desde el cliente y desde el panel.
 
-## Procedencia
+## Android
 
-Las vistas provienen de `FoodPlease.zip`, archivo exportado desde Figma Make. Los cuatro productos ilustrativos y sus referencias fotográficas se recuperaron de la versión previa del mismo mockup; las direcciones, horarios y distancias de esta copia son ficticios. Se conserva la referencia de diseño en [Figma Make](https://www.figma.com/make/zKua7qp6w0HeS2RmiKXvyl/Food-Delivery-App).
+El proyecto Android consume la compilación móvil. Sustituye el dominio de ejemplo por el origen HTTPS del backend accesible desde el dispositivo. Define la variable **antes** del build: Vite incorpora ese valor en la aplicación.
 
-La exportación administrada de Figma queda intacta. Este proyecto es una adaptación independiente para ejecutar y entregar el prototipo. No incluye los servicios privados ni la configuración administrada de Figma/Payload. No se añadió una licencia de redistribución.
+```powershell
+$env:VITE_FOODPLEASE_API_ORIGIN = "https://foodplease.example.com"
+npm.cmd run build
+npx.cmd cap sync android
+npx.cmd cap open android
+```
 
-## Entorno de integración
-
-[Capítulo 12: instalación en VS Code, inicio y preflight](docs/entorno/Capitulo12.md).
+En Android Studio, compila el proyecto y comprueba en un dispositivo o emulador el inicio de sesión, la lectura del catálogo y la recuperación de un pedido. La sincronización de Capacitor prepara los recursos del proyecto Android; la generación del APK y su ejecución en dispositivo son pasos posteriores.
