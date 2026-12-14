@@ -21,11 +21,4 @@ Objetivo: entregar el proyecto publicado en GitHub, las vistas existentes del mo
 
 Las simulaciones existentes del cliente no constituyen procesos comerciales reales. El panel no escribe ni elimina datos y su acceso no autentica usuarios. No hay sincronización, pagos, GPS, envío de correo, API Django ni persistencia compartida. El móvil es una presentación web, sin APK.
 
-## Pendiente para completar la evaluación
-
-- Ejecutar el protocolo visual y recopilar las capturas que se usarán en el informe.
-- Publicar en un repositorio público con commit inicial y verificar acceso a su URL.
-- Incorporar las mejoras de la semana 8 y elaborar el informe Word de máximo ocho páginas, incluida portada y bibliografía APA.
-- Describir con detalle la integración móvil/web propuesta, diferenciar lo demostrado de lo futuro y redactar análisis crítico/conclusiones.
-
-Documentos de referencia: APTC106_s9_entegable6.docx y APTC106_s9_rubrica6.pdf. La rúbrica incluye funcionamiento mínimo viable; las instrucciones específicas limitan esta etapa a vistas y primeras interacciones sin lógica asociada. Esta entrega se prepara conforme a ese alcance, sin declarar terminado el MVP.
+Esta etapa se limita a vistas y primeras interacciones sin lógica asociada. Esta entrega se prepara conforme a ese alcance, sin declarar terminado el MVP.
