@@ -1,6 +1,7 @@
 """Ejecutar con el intérprete del laboratorio desde una copia con la semilla VS01."""
 import os
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from concurrent.futures import ThreadPoolExecutor
@@ -10,7 +11,7 @@ from uuid import uuid4
 
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / 'lab/sp01/backend'))
-with TemporaryDirectory() as tmp:
+with TemporaryDirectory() as tmp, ExitStack() as cleanup:
     os.environ.update(DJANGO_SETTINGS_MODULE='crud.settings', SP01_DATABASE=str(Path(tmp)/'control.sqlite3'))
     import django
     django.setup()
@@ -19,6 +20,7 @@ with TemporaryDirectory() as tmp:
     from django.db import connections
     from django.test import Client
     from apps.menu.models import Producto, LineaPedido, Pedido
+    cleanup.callback(connections.close_all)
     call_command('migrate', verbosity=0)
     call_command('seed_lab', root/'docs/arquitectura/paquetes/VS01/datos.json')
     customer, owner = Client(), Client()
@@ -60,4 +62,5 @@ with TemporaryDirectory() as tmp:
     assert (confirmed.status_code, confirmed.json()['total']) == (201, 9800)
     assert (updated.status_code, updated.json()['precio']) == (200, 5100)
     assert buy().json() == confirmed.json() and Pedido.objects.count() == 1
-    print('OK: 2 × $4.900; edición concurrente a $5.100; reintento conserva el pedido.')
+
+print('OK: 2 × $4.900; edición concurrente a $5.100; reintento conserva el pedido.')
