@@ -73,11 +73,13 @@ Una edición posterior del menú conserva los $9.800 en el comprobante. Si se pi
 
 ## Compilación y pruebas
 
+En [pruebas/](pruebas/) se agrupan las pruebas automatizadas y los scripts de verificación. Las [evidencias](evidence/) incluyen capturas y resultados de ejecuciones anteriores.
+
 ```powershell
 npm.cmd run build
 .\.venv\Scripts\python.exe scripts/lab.py check
 .\.venv\Scripts\python.exe scripts/lab.py test
-.\.venv\Scripts\python.exe scripts/verification/confirmacion_concurrente.py
+.\.venv\Scripts\python.exe pruebas/confirmacion_concurrente.py
 ```
 
 El build comprueba TypeScript y genera las tres salidas. Para inspeccionar los archivos compilados, ejecuta `npm.cmd run preview:web`, `preview:mobile` o `preview:locales` con el prefijo `npm.cmd run` y mantén la API activa. Las pruebas de Django usan una base de pruebas; el ensayo de concurrencia utiliza una base temporal y comprueba que una edición simultánea del catálogo conserva el total aceptado.

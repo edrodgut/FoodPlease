@@ -5,7 +5,7 @@ from django.db import OperationalError
 from django.test import Client, TestCase
 
 from .test_catalog_v1 import DOCS
-from .models import Producto
+from apps.menu.models import Producto
 
 
 class PanelTests(TestCase):

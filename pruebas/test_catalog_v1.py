@@ -5,9 +5,9 @@ from django.core.management import call_command
 from django.test import TestCase
 from jsonschema import validate
 
-from .models import Producto
+from apps.menu.models import Producto
 
-DOCS = Path(__file__).resolve().parents[5] / "docs/arquitectura"
+DOCS = Path(__file__).resolve().parents[1] / "docs/arquitectura"
 
 
 class PublicCatalogTests(TestCase):
