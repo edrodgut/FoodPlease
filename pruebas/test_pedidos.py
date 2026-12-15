@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.db import OperationalError
 from django.core.management import call_command
-from .models import Pedido, Producto
+from apps.menu.models import Pedido, Producto
 from .test_catalog_v1 import DOCS
 
 

@@ -36,7 +36,7 @@ Seed se ejecuta una vez sobre una base vacía. Cuentas solicita contraseñas par
 | Edición concurrente | El ensayo con dos conexiones SQLite y dos hilos inició la edición mientras la compra retenía el bloqueo de escritura. La edición dejó el catálogo en $5.100 y el reintento conservó el pedido y su total de $9.800. |
 | Recuperación | La vista móvil creó el pedido 2 por $5.100. Después de reiniciar Gunicorn, ambos comprobantes pudieron abrirse y el panel mostró el pedido 1 por $9.800. |
 
-Reproducir la suite con `.\.venv\Scripts\python.exe scripts/lab.py test`. Reproducir el ensayo concurrente con `.\.venv\Scripts\python.exe scripts/verification/confirmacion_concurrente.py`. Se usa una base temporal aislada. Capturas de la ejecución: [web](../../evidence/Cierre/pedido-1.png), [móvil](../../evidence/Cierre/pedido-2.png), [panel](../../evidence/Cierre/panel.png).
+Reproducir la suite con `.\.venv\Scripts\python.exe scripts/lab.py test`. Reproducir el ensayo concurrente con `.\.venv\Scripts\python.exe pruebas/confirmacion_concurrente.py`. Se usa una base temporal aislada. Capturas de la ejecución: [web](../../evidence/Cierre/pedido-1.png), [móvil](../../evidence/Cierre/pedido-2.png), [panel](../../evidence/Cierre/panel.png).
 
 ## 18. Guion de demostración y cierre
 

@@ -54,11 +54,11 @@ Abrir cuatro terminales en la raíz de la copia y ejecutar una orden por termina
 En una quinta terminal, con la semilla inicial, ejecutar:
 
 ~~~powershell
-.\.venv\Scripts\python.exe scripts/preflight_http.py
+.\.venv\Scripts\python.exe pruebas/preflight_http.py
 .\.venv\Scripts\python.exe scripts/lab.py check
 .\.venv\Scripts\python.exe scripts/lab.py test
-.\.venv\Scripts\python.exe docs/arquitectura/contratos/verificar_ejemplos.py
-.\.venv\Scripts\python.exe docs/arquitectura/paquetes/VS01/verificar.py
+.\.venv\Scripts\python.exe pruebas/verificar_ejemplos.py
+.\.venv\Scripts\python.exe pruebas/verificar_vs01.py
 ~~~
 
 El primer comando solicita realmente las cuatro direcciones, descarga HTML, CSS y JS, compara los tres bundles de JavaScript y lee los dos productos desde la API. Si cambió un precio tras realizar pruebas, fallará la comparación contra la semilla. Se debe revisar el dato o usar un laboratorio recién restaurado. Para diagnosticar un puerto ocupado, cerrar la instancia anterior antes de repetir. El ejecutor supone el modo preview con los puertos de la tabla.
