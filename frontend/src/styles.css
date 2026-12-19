@@ -31,3 +31,61 @@
 html { background: #eaece7; }
 body { margin: 0; }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+
+
+/* Shared interaction states. Tailwind utilities keep their component-specific colors. */
+@layer base {
+  :where(button, a[href], summary, [role="button"]):where(:not(:has(img))) {
+    border-radius: 0.5rem;
+    transition: background-color 150ms ease, border-color 150ms ease,
+      color 150ms ease, filter 150ms ease;
+  }
+
+  :where(button, a[href], summary, [role="button"]):not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :where(button:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+}
+
+:where(button, a[href], summary, [role="button"]):where(:not(:has(img))):focus-visible {
+  outline: 2px solid #a33d24;
+  outline-offset: 3px;
+}
+
+.address-link,
+.checkout-menu-link {
+  transition: text-shadow 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .address-link:hover {
+    text-shadow: 0 0 4px rgb(237 101 61 / 32%), 0 0 9px rgb(255 122 40 / 18%);
+  }
+
+  .checkout-menu-link:hover {
+    text-shadow: 0 0 5px rgb(237 101 61 / 45%), 0 0 11px rgb(255 122 40 / 25%);
+  }
+
+  :where(button, a[href], summary, [role="button"]):where(:not(:has(img))):not(:disabled, [aria-disabled="true"], [data-no-hover]):hover {
+    filter: brightness(0.92);
+  }
+
+  @layer base {
+    :where(button, a[href], summary, [role="button"]):where(:not(:has(img))):not(:disabled, [aria-disabled="true"], [data-no-hover]):hover {
+      background-color: #f1f1e9;
+    }
+  }
+}
+
+:where(button, a[href], summary, [role="button"]):where(:not(:has(img))):not(:disabled, [aria-disabled="true"]):active {
+  filter: brightness(0.84);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a[href], summary, [role="button"]):where(:not(:has(img))):is(:enabled, :disabled, a, summary, [role="button"]) {
+    transition: none;
+  }
+}
