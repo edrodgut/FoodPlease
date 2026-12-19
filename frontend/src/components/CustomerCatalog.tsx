@@ -1,7 +1,12 @@
+import localA from '../assets/locales/local-a.webp'
+import localB from '../assets/locales/local-b.webp'
+import { menuImage } from '../data/menu-images'
 import { apiUrl } from '../data/api-url'
 import { useEffect, useState } from 'react'
 import CustomerApp from './CustomerApp'
 import type { Catalog } from '../data/catalog-types'
+
+const restaurantImages = new Map([[1, localA], [2, localB]])
 
 type Local = { id: number; nombre: string }
 type Producto = { id: number; local_id: number; categoria_id: number; nombre: string; precio: number }
@@ -19,13 +24,13 @@ export async function loadCatalog(signal: AbortSignal): Promise<Catalog> {
     return rows.map(product => ({
       id: String(product.id), restaurantId: String(local.id), shop: local.nombre,
       name: product.nombre, price: product.precio, category: 'Categoría ' + product.categoria_id,
-      image: '', description: '', rating: '', time: ''
+      image: menuImage(product.nombre), description: '', rating: '', time: ''
     }))
   }))
   return {
     restaurants: locales.map(local => ({
       id: String(local.id), name: local.nombre, category: 'Local de comida',
-      address: '', distance: '', hours: '', tagline: '', description: '', image: '', rating: '', time: ''
+      address: '', distance: '', hours: '', tagline: '', description: '', image: restaurantImages.get(local.id) ?? '', rating: '', time: ''
     })),
     foods: menus.flat()
   }

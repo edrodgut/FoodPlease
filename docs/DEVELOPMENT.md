@@ -53,3 +53,21 @@ Para ejecutar `scripts/verification/preflight_http.py`, inicia Django en modo lo
 ## Actualización desde la estructura anterior
 
 Conserva `.env` y `.foodplease/` en la raíz. Actualiza las dependencias con los comandos de instalación y ejecuta `init` para aplicar las migraciones pendientes. Si ya tienes datos, omite `seed` y `cuentas`. El archivo SQLite local sigue en la misma ruta.
+
+## Fotografías del catálogo
+
+Las imágenes son ilustrativas. Vite incluye los archivos WebP de 1080 × 810 en las compilaciones web y móvil. El [selector de fotos](../frontend/src/data/menu-images.ts) compara el nombre completo del producto sin distinguir mayúsculas y conserva la ilustración predeterminada si no encuentra una coincidencia.
+
+Fuentes de [Unsplash](https://unsplash.com/license) disponibles en el catálogo original.
+
+- [Hamburguesa](https://images.unsplash.com/photo-1568901346375-23c9450c58cd)
+- [Ensalada](https://images.unsplash.com/photo-1512621776951-a57141f2eefd)
+- [Pizza](https://images.unsplash.com/photo-1574071318508-1cdbab80d002)
+- [Sushi](https://images.unsplash.com/photo-1579871494447-9811cf80d66c)
+
+### Portadas de locales
+
+Las tarjetas y cabeceras usan imágenes ilustrativas asociadas al ID del local en [CustomerCatalog.tsx](../frontend/src/components/CustomerCatalog.tsx). Si un local no tiene portada asignada, se muestra el primer producto disponible o la ilustración predeterminada.
+
+- Local A (ID 1) · [Neon Wang, Unsplash](https://unsplash.com/photos/restaurant-dining-area-with-wooden-tables-and-chairs-8pzYcIGvUnU)
+- Local B (ID 2) · [Kouji Tsuru, Unsplash](https://unsplash.com/photos/modern-cafe-interior-with-tables-chairs-and-plants-IXzM29iGAz8)

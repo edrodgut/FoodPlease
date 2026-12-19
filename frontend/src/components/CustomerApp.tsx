@@ -37,9 +37,9 @@ function Icon({ name, className = '' }: { name: string; className?: string }) {
   };
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`h-5 w-5 shrink-0 ${name === 'heart' ? 'transition-colors [[aria-pressed=true]_&]:fill-current' : ''} ${className}`} aria-hidden="true"><path d={paths[name] || paths.arrow} /></svg>;
 }
-function Photo({ food, className = '' }: { food: Food; className?: string }) {
-  const [failed, setFailed] = useState(false);
-  return failed || !food?.image ? <div className={`flex items-center justify-center bg-orange-100 ${className}`}><svg viewBox="0 0 100 60" className="h-20 w-28" role="img" aria-label={food.name}><ellipse cx="50" cy="35" rx="40" ry="20" fill="#ffab66" /><path d="M20 30h60M25 40h50" stroke="#713c24" strokeWidth="8" /></svg></div> : <Image src={food.image} width={800} height={600} loading="eager" alt={food.name} className={`object-cover ${className}`} onError={() => setFailed(true)} />;
+function Photo({ food, className = '' }: { food: Pick<Food, 'name' | 'image'>; className?: string }) {
+  const [failedImage, setFailedImage] = useState<string>();
+  return !food?.image || failedImage === food.image ? <div className={`flex items-center justify-center bg-orange-100 ${className}`}><svg viewBox="0 0 100 60" className="h-20 w-28" role="img" aria-label={food.name}><ellipse cx="50" cy="35" rx="40" ry="20" fill="#ffab66" /><path d="M20 30h60M25 40h50" stroke="#713c24" strokeWidth="8" /></svg></div> : <Image src={food.image} width={800} height={600} loading="eager" alt={food.name} className={`object-cover ${className}`} onError={() => setFailedImage(food.image)} />;
 }
 function readLocal<T,>(key: string, fallback: T): T { try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; } }
 const button = 'min-h-12 rounded-2xl bg-[#ed653d] px-5 font-semibold text-white transition hover:bg-[#d54e28] focus-visible:ring-2 focus-visible:ring-orange-600 focus-visible:ring-offset-2';
@@ -81,7 +81,7 @@ export default function App({ restaurants, foods: catalogFoods, mobilePreview = 
   const matchingRestaurants = restaurants.filter(place => filtered.some(item => item.restaurantId === place.id) || (!onlyFavorites && !foods.some(item => item.restaurantId === place.id) && (category === 'Todo' || place.category === category) && place.name.toLowerCase().includes(query.toLowerCase())))
     .sort((a, b) => sort ? Math.min(...foods.filter(f => f.shop === a.name).map(f => f.price)) - Math.min(...foods.filter(f => f.shop === b.name).map(f => f.price)) : 0);
   const menu = foods.filter(item => item.restaurantId === restaurant.id);
-  const restaurantFood = menu[0] ?? { ...emptyFood, name: restaurant.name, image: restaurant.image, rating: restaurant.rating, time: restaurant.time };
+  const restaurantCover = restaurant.image ? restaurant : (menu[0] ?? restaurant);
   function go(next: View) { setView(next); if (next === 'explore') setBrowse('restaurants'); setMessage(''); window.scrollTo({ top: 0 }); }
   function openRestaurant(place: Restaurant) { setRestaurant(place); go('restaurant'); }
   function updateCart(id: string, amount: number) {
@@ -135,8 +135,8 @@ export default function App({ restaurants, foods: catalogFoods, mobilePreview = 
     return <button onClick={() => openRestaurant(place)} aria-label={`Ver restaurante ${place.name}`}
       className="block w-full overflow-hidden rounded-3xl border border-[#e7e8df] bg-white text-left transition hover:border-[#bc4b2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b64223]">
       <div className="relative">
-        <Photo food={featured} className="h-40 w-full @[800px]:h-44 @[1280px]:h-52" />
-        <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-2 text-xs font-semibold">Especialidad de la casa</span>
+        <Photo food={place.image ? place : featured} className="h-40 w-full @[800px]:h-44 @[1280px]:h-52" />
+        <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-2 text-xs font-semibold">{place.image ? 'Foto referencial' : 'Especialidad de la casa'}</span>
       </div>
       <div className="space-y-2 p-4">
         <div className="flex items-center justify-between gap-2"><h3 className="text-lg font-bold">{place.name}</h3>{featured.rating && <span className="shrink-0 rounded-lg bg-[#f0f2e9] px-2 py-1 text-sm font-semibold">★ {featured.rating}</span>}</div>
@@ -209,7 +209,7 @@ export default function App({ restaurants, foods: catalogFoods, mobilePreview = 
           </section>}
         </main>}
         {view === 'restaurant' && <main className="@[800px]:mx-auto @[800px]:max-w-4xl">
-          <div className="relative"><Photo food={restaurantFood} className="h-56 w-full @[800px]:h-80 @[800px]:rounded-3xl" /><span className="absolute bottom-4 left-6 rounded-full bg-white px-3 py-2 text-sm font-semibold">{restaurant.category}</span></div>
+          <div className="relative"><Photo food={restaurantCover} className="h-56 w-full @[800px]:h-80 @[800px]:rounded-3xl" /><span className="absolute bottom-4 left-6 rounded-full bg-white px-3 py-2 text-sm font-semibold">{restaurant.category}</span></div>
           <div className="px-6 pt-6">
             <h1 className="text-3xl font-bold tracking-tight">{restaurant.name}</h1>
             <div className="mt-4 rounded-2xl border border-stone-200 p-4 text-sm text-stone-600">
