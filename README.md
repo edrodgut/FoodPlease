@@ -1,111 +1,75 @@
 # FoodPlease
 
-FoodPlease permite a los locales de comida publicar su menú y recibir pedidos desde dos canales de clientes: web y móvil. Los tres frontends comparten una API y un catálogo. El menú refleja el precio vigente al recargar; cada comprobante conserva el precio unitario que el cliente aceptó.
+FoodPlease incluye tres interfaces en React y TypeScript para clientes web, clientes móviles y encargados de locales. Las tres consumen una API REST en Django y comparten un catálogo almacenado en SQLite. Cada pedido conserva los precios unitarios aceptados por el cliente en pesos chilenos (CLP).
 
-## Arquitectura
+[Explorar el menú](https://foodplease-production-04001ab2.up.railway.app/web/) · [Abrir la vista móvil](https://foodplease-production-04001ab2.up.railway.app/mobile/) · [Acceder al panel de locales](https://foodplease-production-04001ab2.up.railway.app/locales/) · [Consultar la API pública](https://foodplease-production-04001ab2.up.railway.app/api/v1/locales/)
 
-| Componente | Responsabilidad | Ubicación |
-|---|---|---|
-| Clientes web y móvil | Consultar locales y productos disponibles, gestionar un carrito de un solo local, confirmar la compra y consultar pedidos propios. | [Entradas de React](src/entries) |
-| Panel de locales | Crear productos, editar precios, pausar o reactivar la oferta y consultar los pedidos recibidos por el local autenticado. | [LocalPanel.tsx](src/components/LocalPanel.tsx) |
-| API y persistencia | Autenticar sesiones, aplicar permisos por titular y local, validar la oferta y registrar cabecera y líneas de pedido en una transacción. | [Aplicación Django](lab/sp01/backend/apps/menu) |
-| Cliente Android | Empaquetar la interfaz móvil con Capacitor y conectarla al backend por HTTPS. | [Proyecto Android](android) |
+[Arquitectura](docs/ARCHITECTURE.md) · [API REST](docs/API.md) · [Desarrollo](docs/DEVELOPMENT.md) · [Despliegue](docs/DEPLOYMENT.md) · [Hoja de ruta](docs/ROADMAP.md) · [Contribuir](CONTRIBUTING.md)
 
-React, TypeScript y Tailwind CSS implementan las interfaces. Vite genera tres compilaciones independientes en `dist/web`, `dist/mobile` y `dist/locales`. Django utiliza SQLite para el catálogo y los pedidos. Los importes son enteros en pesos chilenos (CLP). El flujo actual usa pago simulado.
+## Cómo funciona
+
+| Paso | Cliente | Restaurante |
+| --- | --- | --- |
+| 1. Menú | Consulta los productos disponibles sin iniciar sesión. | Publica productos y actualiza su precio y disponibilidad. |
+| 2. Pedido | Revisa el carrito e inicia sesión para confirmar. | Recibe el pedido en el panel de su local. |
+| 3. Comprobante | Consulta las cantidades, los precios aceptados y el total en su historial. | Revisa el detalle del pedido recibido. |
+
+**Si cambia un precio**, FoodPlease muestra el nuevo total y solicita otra confirmación. Si se pierde la respuesta, el cliente puede reintentar la misma solicitud sin duplicar el pedido.
+
+El flujo termina cuando el local recibe el pedido. Los cobros, el despacho y el seguimiento de repartidores quedan fuera del alcance de esta versión.
+
+## Estructura
+
+| Directorio | Contenido |
+| --- | --- |
+| [android/](android/) | Proyecto nativo de Capacitor para Android. |
+| [backend/](backend/) | Django, configuración, datos iniciales y pruebas. |
+| [docs/](docs/) | Arquitectura, contratos HTTP, instalación y despliegue. |
+| [frontend/](frontend/) | Interfaces de cliente y panel de locales con React, TypeScript y Vite. |
+| [scripts/](scripts/) | Administración local, compilación y verificaciones. |
 
 ## Inicio rápido
 
-Se necesitan Git, Python 3.12 y Node.js 22.12 o superior con npm. Ejecuta estos comandos en PowerShell:
+Usa Python 3.12 y Node.js 22.12 o superior. Desde la raíz del repositorio en PowerShell, prepara el entorno local.
 
 ```powershell
-git clone https://github.com/edrodgut/FoodPlease.git
-cd FoodPlease
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-lab.txt
-npm.cmd ci
-.\.venv\Scripts\python.exe scripts/lab.py init
-.\.venv\Scripts\python.exe scripts/lab.py seed
-.\.venv\Scripts\python.exe scripts/lab.py cuentas
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
+npm.cmd --prefix frontend ci
+.\.venv\Scripts\python.exe scripts/dev.py init
 ```
 
-En macOS y Linux, crea el entorno con `python3.12 -m venv .venv` y usa `.venv/bin/python` y `npm` en los comandos siguientes. `init` genera la configuración local y aplica las migraciones. Ejecuta `seed` una vez sobre una base vacía. Con `cuentas` defines las contraseñas de los encargados `a@foodplease.demo` y `b@foodplease.demo` y del cliente `cliente@foodplease.demo`.
+Solo en una base vacía, ejecuta `.\.venv\Scripts\python.exe scripts/dev.py seed` y después `.\.venv\Scripts\python.exe scripts/dev.py cuentas` para definir las contraseñas de prueba.
 
-Abre una terminal por proceso, siempre desde la raíz del repositorio.
+Inicia la API con `.\.venv\Scripts\python.exe scripts/dev.py serve` y, en otra terminal, ejecuta `npm.cmd --prefix frontend run dev:web`. Abre [la aplicación local](http://127.0.0.1:5174/). Consulta la [guía de desarrollo](docs/DEVELOPMENT.md) para iniciar el panel y la vista móvil.
 
-| Proceso | Comando en PowerShell | Acceso local |
-|---|---|---|
-| API | `.\.venv\Scripts\python.exe scripts/lab.py serve` | http://127.0.0.1:8000/api/v1/locales/ |
-| Cliente móvil en navegador | `npm.cmd run dev:mobile` | http://127.0.0.1:5173 |
-| Cliente web | `npm.cmd run dev:web` | http://127.0.0.1:5174 |
-| Panel de locales | `npm.cmd run dev:locales` | http://127.0.0.1:5175 |
+## Cuentas de prueba
 
-Vite reenvía las peticiones a `/api/v1/` hacia Django en el puerto 8000. Para probar cliente y encargado simultáneamente, abre perfiles de navegador separados: las cookies de sesión se comparten entre puertos del mismo host. Los datos persisten en `.foodplease/sp01.sqlite3` entre reinicios.
+### Crear una cuenta de cliente en desarrollo
 
-## API HTTP
+En la aplicación web o móvil, selecciona **Iniciar sesión → Regístrate**. Elige un alias ficticio y confirma una contraseña de prueba de 8 a 128 caracteres. Evita datos personales y contraseñas que uses en otros servicios.
 
-Las rutas de la tabla son relativas a `/api/v1/`. Las operaciones de escritura utilizan una cookie de sesión cuando corresponde y protección CSRF. Obtén el token con `GET csrf/`, conserva las cookies y envía el valor de `csrfToken` en la cabecera `X-CSRFToken`. Obtén un token nuevo después de iniciar sesión.
+- El alias debe tener entre 3 y 30 caracteres y comenzar con una letra. Usa letras de la A a la Z sin acentos, números o guion bajo.
+- `Pizza_42` y `pizza_42` identifican la misma cuenta. El registro no admite direcciones de correo, puntos ni el signo `@`.
+- Al registrarte, se inicia tu sesión de cliente. Para volver a entrar, usa el mismo alias y contraseña.
 
-| Operación | Método y ruta | Acceso |
-|---|---|---|
-| Consultar locales y oferta disponible | `GET locales/`, `GET productos/?local_id=1&categoria_id=3` | Público. El filtro de categoría es opcional. |
-| Iniciar, consultar y cerrar sesión | `POST sesion/`, `GET sesion/`, `DELETE sesion/` | El inicio recibe `correo` y `contrasena`. |
-| Listar o crear productos | `GET panel/productos/`, `POST panel/productos/` | Encargado. El servidor asigna el local desde la sesión. |
-| Consultar, actualizar o eliminar un producto | `GET`, `PATCH`, `DELETE panel/productos/{id}/` | Encargado del local. Cada PATCH modifica `precio` o `disponible`. Un producto con pedidos puede pausarse; la eliminación devuelve 409. |
-| Confirmar una compra | `POST pedidos/` | Cliente autenticado. Requiere `Idempotency-Key` con un UUID. |
-| Consultar pedidos propios | `GET pedidos/`, `GET pedidos/{id}/` | Cliente titular. |
-| Consultar pedidos recibidos | `GET panel/pedidos/`, `GET panel/pedidos/{id}/` | Encargado del local destinatario. |
+### Usar una cuenta predefinida
 
-### Confirmación y cambios de precio
+Selecciona **Iniciar sesión** en la interfaz correspondiente. Escribe el identificador completo, incluido `@foodplease.demo`, y la contraseña configurada durante la [instalación local](#inicio-rápido). Estas cuentas ya existen después de ejecutar `seed` y `cuentas`. El registro público solo crea clientes.
 
-Para confirmar dos unidades del producto 41 a $4.900, el cliente envía este cuerpo a `POST /api/v1/pedidos/`:
+| Acceso | Identificador predefinido |
+| --- | --- |
+| Cliente web o móvil | `cliente@foodplease.demo` |
+| Panel de Local A | `a@foodplease.demo` |
+| Panel de Local B | `b@foodplease.demo` |
 
-```json
-{
-  "lineas": [
-    { "producto_id": 41, "cantidad": 2, "precio_visto": 4900 }
-  ]
-}
-```
-
-Si la oferta sigue vigente, la API responde **201** con el número de pedido, las líneas aceptadas y el total de **$9.800**. Si el precio cambió antes de aceptar, responde **409** con `PRECIO_MODIFICADO` y la cotización actualizada. El cliente debe revisar el total y confirmar de nuevo. Si el producto está pausado, la API devuelve `PRODUCTO_INDISPONIBLE`.
-
-Una edición posterior del menú conserva los $9.800 en el comprobante. Si se pierde la respuesta de una compra ya aceptada, repetir la petición con la misma cuenta, clave y cuerpo devuelve **200** con el pedido original. Reutilizar esa clave para un cuerpo distinto devuelve **409** con `CLAVE_REUTILIZADA`.
+El registro con alias está disponible en desarrollo y pendiente de publicación en Railway.
 
 ## Compilación y pruebas
 
-En [pruebas/](pruebas/) se agrupan las pruebas automatizadas y los scripts de verificación. Las [evidencias](evidence/) incluyen capturas y resultados de ejecuciones anteriores.
-
 ```powershell
-npm.cmd run build
-.\.venv\Scripts\python.exe scripts/lab.py check
-.\.venv\Scripts\python.exe scripts/lab.py test
-.\.venv\Scripts\python.exe pruebas/confirmacion_concurrente.py
+npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe scripts/dev.py test
 ```
 
-El build comprueba TypeScript y genera las tres salidas. Para inspeccionar los archivos compilados, ejecuta `npm.cmd run preview:web`, `preview:mobile` o `preview:locales` con el prefijo `npm.cmd run` y mantén la API activa. Las pruebas de Django usan una base de pruebas; el ensayo de concurrencia utiliza una base temporal y comprueba que una edición simultánea del catálogo conserva el total aceptado.
-
-## Despliegue web
-
-El [Dockerfile](Dockerfile) compila las interfaces con Node y arranca Django con Gunicorn. WhiteNoise sirve sus recursos en `/web/`, `/mobile/` y `/locales/`. Construye la imagen desde la raíz con `docker build -t foodplease .`.
-
-| Configuración | Valor esperado |
-|---|---|
-| `DJANGO_SECRET_KEY` | Secreto persistente suministrado por el entorno. |
-| `FOODPLEASE_HOSTS` | Nombres de host permitidos, separados por comas, sin esquema ni ruta. |
-| `PORT` | Puerto HTTP interno del proceso. Por defecto, `8000`. |
-| `/data` | Volumen persistente con escritura para el usuario del contenedor. SQLite se almacena en `/data/foodplease.sqlite3`. |
-
-Configura una instancia con volumen y un punto de entrada HTTPS: los ajustes de despliegue activan cookies seguras para sesión y CSRF. Al arrancar, el contenedor aplica las migraciones. Los datos de muestra y las cuentas se cargan por separado. Para validar la persistencia, crea un pedido, reinicia la instancia conservando el volumen y vuelve a abrir el comprobante desde el cliente y desde el panel.
-
-## Android
-
-El proyecto Android consume la compilación móvil. Sustituye el dominio de ejemplo por el origen HTTPS del backend accesible desde el dispositivo. Define la variable **antes** del build: Vite incorpora ese valor en la aplicación.
-
-```powershell
-$env:VITE_FOODPLEASE_API_ORIGIN = "https://foodplease.example.com"
-npm.cmd run build
-npx.cmd cap sync android
-npx.cmd cap open android
-```
-
-En Android Studio, compila el proyecto y comprueba en un dispositivo o emulador el inicio de sesión, la lectura del catálogo y la recuperación de un pedido. La sincronización de Capacitor prepara los recursos del proyecto Android; la generación del APK y su ejecución en dispositivo son pasos posteriores.
+Consulta las [pruebas adicionales](docs/DEVELOPMENT.md#comprobaciones-adicionales) y las instrucciones para [Railway](docs/DEPLOYMENT.md#despliegue-web) y [Android](docs/DEPLOYMENT.md#android).

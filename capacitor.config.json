@@ -1,6 +1,0 @@
-{
-  "appId": "cl.foodplease.clientes",
-  "appName": "FoodPlease",
-  "webDir": "dist/mobile",
-  "plugins": { "CapacitorHttp": { "enabled": true }, "CapacitorCookies": { "enabled": true } }
-}

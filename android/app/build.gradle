@@ -16,10 +16,6 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    sourceSets {
-        test.java.srcDir '../../pruebas/android/test'
-        androidTest.java.srcDir '../../pruebas/android/androidTest'
-    }
     buildTypes {
         release {
             minifyEnabled false
