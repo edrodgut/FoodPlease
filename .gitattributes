@@ -1,6 +1,3 @@
 * text=auto
 *.sh text eol=lf
-# El manifiesto de VS01 comprueba el contenido versionado byte a byte.
-docs/arquitectura/*.md text eol=lf
-docs/arquitectura/*.dsl text eol=lf
-docs/arquitectura/**/*.json text eol=lf
+backend/fixtures/*.json text eol=lf

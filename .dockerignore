@@ -2,9 +2,12 @@
 .env*
 .foodplease
 .venv
+**/node_modules
+**/dist
 node_modules
 dist
 android
-evidence
+.agents
+.vscode
 **/__pycache__
 **/*.sqlite3*

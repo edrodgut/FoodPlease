@@ -11,7 +11,7 @@ Sigue la [guía de instalación local](README.md#inicio-rápido) para preparar e
 
 ## Verificación del registro y del acceso
 
-Usa datos ficticios en el entorno local. Las pruebas automatizadas están en [test_registro.py](pruebas/test_registro.py) y [test_panel_v1.py](pruebas/test_panel_v1.py).
+Usa datos ficticios en el entorno local. Las pruebas automatizadas están en [test_registro.py](backend/tests/test_registro.py) y [test_panel_v1.py](backend/tests/test_panel_v1.py).
 
 1. Registra un alias nuevo en web. Comprueba que se inicia la sesión de cliente y que el panel de locales queda restringido.
 2. Cierra la sesión. Intenta registrar el mismo alias con otras mayúsculas y comprueba que se rechaza el duplicado. Prueba también un alias con `@`.
