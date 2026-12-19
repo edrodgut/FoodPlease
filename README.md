@@ -1,8 +1,39 @@
-# FoodPlease
+# ![FoodPlease · Menús y pedidos para restaurantes](docs/assets/foodplease.svg)
 
-FoodPlease permite a los locales de comida publicar su menú y recibir pedidos desde dos canales de clientes: web y móvil. Los tres frontends comparten una API y un catálogo. El menú refleja el precio vigente al recargar; cada comprobante conserva el precio unitario que el cliente aceptó.
+Los restaurantes administran una sola carta para web y móvil. Los clientes eligen productos de un local y confirman el total en pesos chilenos (CLP). Ambas partes pueden consultar el comprobante con los precios originales, aunque después cambie la carta.
+
+[Explorar el menú](https://foodplease-production-04001ab2.up.railway.app/web/) · [Abrir la vista móvil](https://foodplease-production-04001ab2.up.railway.app/mobile/) · [Acceder al panel de locales](https://foodplease-production-04001ab2.up.railway.app/locales/) · [Consultar la API pública](https://foodplease-production-04001ab2.up.railway.app/api/v1/locales/)
+
+## Cómo funciona
+
+| Paso | Cliente | Restaurante |
+| --- | --- | --- |
+| 1. Menú | Consulta los productos disponibles sin iniciar sesión. | Publica productos y actualiza su precio y disponibilidad. |
+| 2. Pedido | Revisa el carrito e inicia sesión para confirmar. | Recibe el pedido en el panel de su local. |
+| 3. Comprobante | Consulta las cantidades, los precios aceptados y el total en su historial. | Revisa el detalle del pedido recibido. |
+
+**Si cambia un precio**, FoodPlease muestra el nuevo total y solicita otra confirmación. Si se pierde la respuesta, el cliente puede reintentar la misma solicitud sin duplicar el pedido.
+
+El flujo termina cuando el local recibe el pedido. Los cobros, el despacho y el seguimiento de repartidores quedan fuera del alcance de esta versión.
+
+## Guía del repositorio
+
+[Instalación local](#inicio-rápido) · [Pruebas](#compilación-y-pruebas) · [API REST](docs/API.md) · [Despliegue en Railway](#despliegue-web) · [Android](#android) · [Contribuir](CONTRIBUTING.md)
+
+> [!NOTE]
+> Los enlaces de arriba abren la versión publicada en Railway. El registro de clientes con inicio de sesión automático está disponible en desarrollo y pendiente de publicación.
 
 ## Arquitectura
+
+```mermaid
+flowchart LR
+    Web[Web] --> API[API Django]
+    Mobile[Móvil en navegador] --> API
+    Android[Android con Capacitor] --> API
+    Panel[Panel de locales] --> API
+    API --> DB[(SQLite)]
+```
+
 
 | Componente | Responsabilidad | Ubicación |
 |---|---|---|
@@ -11,11 +42,11 @@ FoodPlease permite a los locales de comida publicar su menú y recibir pedidos d
 | API y persistencia | Autenticar sesiones, aplicar permisos por titular y local, validar la oferta y registrar cabecera y líneas de pedido en una transacción. | [Aplicación Django](lab/sp01/backend/apps/menu) |
 | Cliente Android | Empaquetar la interfaz móvil con Capacitor y conectarla al backend por HTTPS. | [Proyecto Android](android) |
 
-React, TypeScript y Tailwind CSS implementan las interfaces. Vite genera tres compilaciones independientes en `dist/web`, `dist/mobile` y `dist/locales`. Django utiliza SQLite para el catálogo y los pedidos. Los importes son enteros en pesos chilenos (CLP). El flujo actual usa pago simulado.
+React, TypeScript y Tailwind CSS implementan las interfaces. Vite genera tres compilaciones independientes en `dist/web`, `dist/mobile` y `dist/locales`. Django utiliza SQLite para el catálogo y los pedidos. Los importes son enteros en pesos chilenos (CLP). La confirmación del pedido no genera cobros.
 
 ## Inicio rápido
 
-Se necesitan Git, Python 3.12 y Node.js 22.12 o superior con npm. Ejecuta estos comandos en PowerShell:
+Necesitas Git, Python 3.12 y Node.js 22.12 o superior con npm. Si ya tienes el repositorio, abre PowerShell en la raíz y comienza con la creación del entorno virtual.
 
 ```powershell
 git clone https://github.com/edrodgut/FoodPlease.git
@@ -41,36 +72,6 @@ Abre una terminal por proceso, siempre desde la raíz del repositorio.
 
 Vite reenvía las peticiones a `/api/v1/` hacia Django en el puerto 8000. Para probar cliente y encargado simultáneamente, abre perfiles de navegador separados: las cookies de sesión se comparten entre puertos del mismo host. Los datos persisten en `.foodplease/sp01.sqlite3` entre reinicios.
 
-## API HTTP
-
-Las rutas de la tabla son relativas a `/api/v1/`. Las operaciones de escritura utilizan una cookie de sesión cuando corresponde y protección CSRF. Obtén el token con `GET csrf/`, conserva las cookies y envía el valor de `csrfToken` en la cabecera `X-CSRFToken`. Obtén un token nuevo después de iniciar sesión.
-
-| Operación | Método y ruta | Acceso |
-|---|---|---|
-| Consultar locales y oferta disponible | `GET locales/`, `GET productos/?local_id=1&categoria_id=3` | Público. El filtro de categoría es opcional. |
-| Iniciar, consultar y cerrar sesión | `POST sesion/`, `GET sesion/`, `DELETE sesion/` | El inicio recibe `correo` y `contrasena`. |
-| Listar o crear productos | `GET panel/productos/`, `POST panel/productos/` | Encargado. El servidor asigna el local desde la sesión. |
-| Consultar, actualizar o eliminar un producto | `GET`, `PATCH`, `DELETE panel/productos/{id}/` | Encargado del local. Cada PATCH modifica `precio` o `disponible`. Un producto con pedidos puede pausarse; la eliminación devuelve 409. |
-| Confirmar una compra | `POST pedidos/` | Cliente autenticado. Requiere `Idempotency-Key` con un UUID. |
-| Consultar pedidos propios | `GET pedidos/`, `GET pedidos/{id}/` | Cliente titular. |
-| Consultar pedidos recibidos | `GET panel/pedidos/`, `GET panel/pedidos/{id}/` | Encargado del local destinatario. |
-
-### Confirmación y cambios de precio
-
-Para confirmar dos unidades del producto 41 a $4.900, el cliente envía este cuerpo a `POST /api/v1/pedidos/`:
-
-```json
-{
-  "lineas": [
-    { "producto_id": 41, "cantidad": 2, "precio_visto": 4900 }
-  ]
-}
-```
-
-Si la oferta sigue vigente, la API responde **201** con el número de pedido, las líneas aceptadas y el total de **$9.800**. Si el precio cambió antes de aceptar, responde **409** con `PRECIO_MODIFICADO` y la cotización actualizada. El cliente debe revisar el total y confirmar de nuevo. Si el producto está pausado, la API devuelve `PRODUCTO_INDISPONIBLE`.
-
-Una edición posterior del menú conserva los $9.800 en el comprobante. Si se pierde la respuesta de una compra ya aceptada, repetir la petición con la misma cuenta, clave y cuerpo devuelve **200** con el pedido original. Reutilizar esa clave para un cuerpo distinto devuelve **409** con `CLAVE_REUTILIZADA`.
-
 ## Compilación y pruebas
 
 En [pruebas/](pruebas/) se agrupan las pruebas automatizadas y los scripts de verificación. Las [evidencias](evidence/) incluyen capturas y resultados de ejecuciones anteriores.
@@ -86,7 +87,7 @@ El build comprueba TypeScript y genera las tres salidas. Para inspeccionar los a
 
 ## Despliegue web
 
-El [Dockerfile](Dockerfile) compila las interfaces con Node y arranca Django con Gunicorn. WhiteNoise sirve sus recursos en `/web/`, `/mobile/` y `/locales/`. Construye la imagen desde la raíz con `docker build -t foodplease .`.
+El [Dockerfile](Dockerfile) compila las interfaces con Node y arranca Django con Gunicorn. WhiteNoise sirve sus recursos en `/web/`, `/mobile/` y `/locales/`. Para reproducir la compilación localmente, construye la imagen desde la raíz con `docker build -t foodplease .`.
 
 | Configuración | Valor esperado |
 |---|---|
@@ -95,7 +96,7 @@ El [Dockerfile](Dockerfile) compila las interfaces con Node y arranca Django con
 | `PORT` | Puerto HTTP interno del proceso. Por defecto, `8000`. |
 | `/data` | Volumen persistente con escritura para el usuario del contenedor. SQLite se almacena en `/data/foodplease.sqlite3`. |
 
-Configura una instancia con volumen y un punto de entrada HTTPS: los ajustes de despliegue activan cookies seguras para sesión y CSRF. Al arrancar, el contenedor aplica las migraciones. Los datos de muestra y las cuentas se cargan por separado. Para validar la persistencia, crea un pedido, reinicia la instancia conservando el volumen y vuelve a abrir el comprobante desde el cliente y desde el panel.
+En Railway, monta un volumen persistente en `/data` y configura una sola instancia con acceso HTTPS. Los ajustes de despliegue activan cookies seguras para sesión y CSRF. Al arrancar, el contenedor aplica las migraciones. Los datos de muestra y las cuentas se cargan por separado. Para validar la persistencia, crea un pedido, reinicia la instancia conservando el volumen y vuelve a abrir el comprobante desde el cliente y desde el panel.
 
 ## Android
 
