@@ -2,25 +2,46 @@ import {useState, type FormEvent} from 'react'
 import {panelRequest, type Session} from '../data/panel-api'
 
 export default function CustomerLogin({onLogin, onBack}: {onLogin:(id:number)=>void; onBack:()=>void}) {
+  const [register,setRegister]=useState(false)
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   async function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data=new FormData(e.currentTarget)
+    if (register && data.get('contrasena') !== data.get('confirmacion')) {
+      setError('Las contraseñas no coinciden.')
+      return
+    }
+    data.delete('confirmacion')
+    setError('')
     setBusy(true)
     try {
-      const identity=await panelRequest<Session>('sesion/','POST',Object.fromEntries(data))
+      const identity=await panelRequest<Session>(register ? 'registro/' : 'sesion/','POST',Object.fromEntries(data))
       if(identity.rol!=='cliente') throw new Error('Usa una cuenta de cliente.')
       onLogin(identity.usuario_id)
     } catch(err) {setError(err instanceof Error ? err.message : 'No se pudo iniciar sesión.')}
     finally {setBusy(false)}
   }
   return <form onSubmit={submit} className="space-y-5 rounded-3xl bg-white p-6">
-    <h1 className="text-3xl font-bold">Inicia sesión</h1>
+    <h1 className="text-3xl font-bold">{register ? 'Crea tu cuenta' : 'Inicia sesión'}</h1>
     <label className="block">Correo del cliente<input className="block w-full rounded-xl border p-3" type="email" name="correo" autoComplete="username" required/></label>
-    <label className="block">Contraseña<input className="block w-full rounded-xl border p-3" type="password" name="contrasena" autoComplete="current-password" required/></label>
+    <label key={String(register)} className="block">Contraseña
+      {register && <span className="block text-sm text-stone-600">De 8 a 128 caracteres</span>}
+      <input className="block w-full rounded-xl border p-3" type="password" name="contrasena"
+        minLength={register ? 8 : undefined} maxLength={register ? 128 : undefined}
+        autoComplete={register ? 'new-password' : 'current-password'} required/>
+    </label>
+    {register && <label className="block">Confirma tu contraseña
+      <input className="block w-full rounded-xl border p-3" type="password" name="confirmacion" autoComplete="new-password" required/>
+    </label>}
     {error && <p role="alert">{error}</p>}
-    <button disabled={busy} className="rounded-xl bg-orange-800 px-5 py-3 text-white">Entrar</button>
-    <button type="button" className="px-3" onClick={onBack}>Volver</button>
+    <button disabled={busy} className="w-full rounded-xl bg-orange-800 px-5 py-3 text-white disabled:opacity-60">
+      {busy ? 'Procesando…' : register ? 'Crear cuenta' : 'Entrar'}
+    </button>
+    <button type="button" disabled={busy} className="block w-full font-semibold text-orange-900 underline"
+      onClick={() => {setRegister(!register); setError('')}}>
+      {register ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate'}
+    </button>
+    <button type="button" disabled={busy} className="block w-full" onClick={onBack}>Volver</button>
   </form>
 }

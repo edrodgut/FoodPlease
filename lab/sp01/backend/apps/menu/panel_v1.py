@@ -1,7 +1,10 @@
 import json
 
-from django.contrib.auth import authenticate, login, logout
-from django.db import DatabaseError, transaction
+from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import F
 from django.http import HttpResponse, JsonResponse
 from django.urls import path
@@ -27,6 +30,39 @@ def body(request):
     except (ValueError, UnicodeDecodeError):
         return {}
     return value if isinstance(value, dict) else {}
+
+
+@never_cache
+@require_http_methods(["POST"])
+def registro(request):
+    if request.user.is_authenticated:
+        return error(409, "SESION_ACTIVA", "Cierra tu sesión antes de crear otra cuenta.")
+    data = body(request)
+    if set(data) != {"correo", "contrasena"} or not all(isinstance(v, str) for v in data.values()):
+        return error(400, "DATOS_INVALIDOS", "Ingresa tu correo y contraseña.")
+    User = get_user_model()
+    email = User.normalize_username(data["correo"].strip()).lower()
+    password = data["contrasena"]
+    try:
+        validate_email(email)
+        User._meta.get_field("username").clean(email, None)
+    except ValidationError:
+        return error(400, "CORREO_INVALIDO", "Ingresa un correo válido de hasta 150 caracteres.")
+    try:
+        validate_password(password, User(username=email, email=email))
+    except ValidationError:
+        return error(400, "CLAVE_INVALIDA", "Usa al menos 8 caracteres.")
+    if not password.strip() or len(password) > 128:
+        return error(400, "CLAVE_INVALIDA", "Usa hasta 128 caracteres y evita usar solo espacios.")
+    try:
+        with transaction.atomic():
+            user = User.objects.create_user(username=email, email=email, password=password)
+    except IntegrityError:
+        if not User.objects.filter(username=email).exists():
+            raise
+        return error(409, "CORREO_REGISTRADO", "Este correo ya está registrado. Inicia sesión.")
+    login(request, user)
+    return JsonResponse({"usuario_id": user.pk, "local_id": None, "rol": "cliente"}, status=201)
 
 
 @never_cache
@@ -112,6 +148,7 @@ def menu(request, pk=None):
 
 
 urlpatterns = [
+    path("registro/", registro),
     path("csrf/", csrf_token), path("sesion/", sesion),
     path("panel/productos/", menu), path("panel/productos/<int:pk>/", menu),
 ]
