@@ -1,5 +1,5 @@
 import type { Catalog } from './catalog-types'
-// Fixtures ilustrativos, derivados de los productos del mockup. No son registros de Figma Cloud.
+// Fixtures ilustrativos, derivados de los productos del catálogo. No son registros de Figma Cloud.
 export const catalog: Catalog = {
   "restaurants": [
     {
@@ -10,7 +10,7 @@ export const catalog: Catalog = {
       "distance": "1,2 km",
       "hours": "12:00–22:00",
       "tagline": "Especialidad de la casa",
-      "description": "Local ficticio para recorrer el mockup de FoodPlease.",
+      "description": "Consulta el menú y elige tus productos.",
       "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=85",
       "rating": "4.9",
       "time": "15–25"
@@ -23,7 +23,7 @@ export const catalog: Catalog = {
       "distance": "1,2 km",
       "hours": "12:00–22:00",
       "tagline": "Especialidad de la casa",
-      "description": "Local ficticio para recorrer el mockup de FoodPlease.",
+      "description": "Consulta el menú y elige tus productos.",
       "image": "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=85",
       "rating": "4.8",
       "time": "20–30"
@@ -36,7 +36,7 @@ export const catalog: Catalog = {
       "distance": "1,2 km",
       "hours": "12:00–22:00",
       "tagline": "Especialidad de la casa",
-      "description": "Local ficticio para recorrer el mockup de FoodPlease.",
+      "description": "Consulta el menú y elige tus productos.",
       "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=85",
       "rating": "4.9",
       "time": "15–20"
@@ -49,7 +49,7 @@ export const catalog: Catalog = {
       "distance": "1,2 km",
       "hours": "12:00–22:00",
       "tagline": "Especialidad de la casa",
-      "description": "Local ficticio para recorrer el mockup de FoodPlease.",
+      "description": "Consulta el menú y elige tus productos.",
       "image": "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=800&q=85",
       "rating": "4.8",
       "time": "25–35"
