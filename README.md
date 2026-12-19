@@ -4,6 +4,26 @@ Los restaurantes administran una sola carta para web y móvil. Los clientes elig
 
 [Explorar el menú](https://foodplease-production-04001ab2.up.railway.app/web/) · [Abrir la vista móvil](https://foodplease-production-04001ab2.up.railway.app/mobile/) · [Acceder al panel de locales](https://foodplease-production-04001ab2.up.railway.app/locales/) · [Consultar la API pública](https://foodplease-production-04001ab2.up.railway.app/api/v1/locales/)
 
+## Cuentas de prueba
+
+### Crear una cuenta de cliente en desarrollo
+
+En la aplicación web o móvil, selecciona **Iniciar sesión → Regístrate**. Elige un alias ficticio y confirma una contraseña de prueba de 8 a 128 caracteres. Evita datos personales y contraseñas que uses en otros servicios.
+
+- El alias debe tener entre 3 y 30 caracteres y comenzar con una letra. Usa letras de la A a la Z sin acentos, números o guion bajo.
+- `Pizza_42` y `pizza_42` identifican la misma cuenta. El registro no admite direcciones de correo, puntos ni el signo `@`.
+- Al registrarte, se inicia tu sesión de cliente. Para volver a entrar, usa el mismo alias y contraseña.
+
+### Usar una cuenta predefinida
+
+Selecciona **Iniciar sesión** en la interfaz correspondiente. Escribe el identificador completo, incluido `@foodplease.demo`, y la contraseña configurada durante la [instalación local](#inicio-rápido). Estas cuentas ya existen después de ejecutar `seed` y `cuentas`. El registro público solo crea clientes.
+
+| Acceso | Identificador predefinido |
+| --- | --- |
+| Cliente web o móvil | `cliente@foodplease.demo` |
+| Panel de Local A | `a@foodplease.demo` |
+| Panel de Local B | `b@foodplease.demo` |
+
 ## Cómo funciona
 
 | Paso | Cliente | Restaurante |
@@ -21,7 +41,7 @@ El flujo termina cuando el local recibe el pedido. Los cobros, el despacho y el 
 [Instalación local](#inicio-rápido) · [Pruebas](#compilación-y-pruebas) · [API REST](docs/API.md) · [Despliegue en Railway](#despliegue-web) · [Android](#android) · [Contribuir](CONTRIBUTING.md)
 
 > [!NOTE]
-> Los enlaces de arriba abren la versión publicada en Railway. El registro de clientes con inicio de sesión automático está disponible en desarrollo y pendiente de publicación.
+> Los enlaces de arriba abren la versión publicada en Railway. El registro de clientes con alias e inicio de sesión automático está disponible en desarrollo y pendiente de publicación.
 
 ## Arquitectura
 

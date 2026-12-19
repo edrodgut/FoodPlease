@@ -9,13 +9,37 @@ Las rutas de la tabla son relativas a `/api/v1/`. Las operaciones de escritura u
 | Operación | Método y ruta | Acceso |
 |---|---|---|
 | Consultar locales y oferta disponible | `GET locales/`, `GET productos/?local_id=1&categoria_id=3` | Público. El filtro de categoría es opcional. |
-| Crear una cuenta de cliente | `POST registro/` | Sin sesión activa. Recibe `correo` y `contrasena` (8 a 128 caracteres). Devuelve 201 e inicia sesión. Renueva el token CSRF después del registro. |
-| Iniciar, consultar y cerrar sesión | `POST sesion/`, `GET sesion/`, `DELETE sesion/` | El inicio recibe `correo` y `contrasena`. |
+| Crear una cuenta de cliente | `POST registro/` | Sin sesión activa. Recibe `usuario` (alias ficticio de 3 a 30 caracteres, empieza con una letra y admite A-Z, a-z, 0-9 y guion bajo) y `contrasena` (8 a 128 caracteres). Devuelve 201 e inicia sesión. Renueva el token CSRF después del registro. |
+| Iniciar, consultar y cerrar sesión | `POST sesion/`, `GET sesion/`, `DELETE sesion/` | El inicio recibe `usuario` y `contrasena`. También admite `correo` como identificador para las cuentas existentes. |
 | Listar o crear productos | `GET panel/productos/`, `POST panel/productos/` | Encargado. El servidor asigna el local desde la sesión. |
 | Consultar, actualizar o eliminar un producto | `GET`, `PATCH`, `DELETE panel/productos/{id}/` | Encargado del local. Cada PATCH modifica `precio` o `disponible`. Un producto con pedidos puede pausarse; la eliminación devuelve 409. |
 | Confirmar una compra | `POST pedidos/` | Cliente autenticado. Requiere `Idempotency-Key` con un UUID. |
 | Consultar pedidos propios | `GET pedidos/`, `GET pedidos/{id}/` | Cliente titular. |
 | Consultar pedidos recibidos | `GET panel/pedidos/`, `GET panel/pedidos/{id}/` | Encargado del local destinatario. |
+
+## Registro con alias
+
+Envía únicamente estos dos campos de texto a `POST /api/v1/registro/` con `Content-Type: application/json` y el token CSRF. La confirmación de contraseña se comprueba en el formulario.
+
+```json
+{
+  "usuario": "Pizza_42",
+  "contrasena": "SoloPrueba_42"
+}
+```
+
+El servidor elimina los espacios exteriores del alias y lo convierte a minúsculas antes de validar el patrón `[a-z][a-z0-9_]{2,29}` sobre el valor completo. Guarda `pizza_42` como nombre de usuario y deja vacío el campo de correo.
+
+| HTTP | Código o resultado | Acción del cliente |
+| --- | --- | --- |
+| 201 | Sesión iniciada con `usuario_id`, `rol` igual a `cliente` y `local_id` igual a `null` | Conserva la cookie y renueva el token CSRF antes de la siguiente escritura. |
+| 400 | `DATOS_INVALIDOS` | Envía solo `usuario` y `contrasena`. El registro rechaza el campo `correo`. |
+| 400 | `ALIAS_INVALIDO` | Revisa el formato. No se admite `@`, ni siquiera para cuentas ficticias. |
+| 400 | `CLAVE_INVALIDA` | Usa de 8 a 128 caracteres y evita contraseñas compuestas solo por espacios. |
+| 409 | `ALIAS_REGISTRADO` | Inicia sesión o elige otro alias. |
+| 409 | `SESION_ACTIVA` | Cierra la sesión antes de registrar otra cuenta. |
+
+Para las [cuentas predefinidas](../README.md#cuentas-de-prueba), usa `POST /api/v1/sesion/` con el identificador completo. El panel sigue usando el campo `correo` para iniciar sesión.
 
 ## Confirmación y cambios de precio
 
