@@ -59,6 +59,10 @@ class Pedido(models.Model):
     clave = models.UUIDField()
     solicitud = models.JSONField()
     total = models.PositiveBigIntegerField()
+    eliminado_en = models.DateTimeField(null=True, blank=True)
+    eliminado_por = models.CharField(max_length=7, blank=True)
+    motivo = models.CharField(max_length=64, blank=True)
+    comentario = models.CharField(max_length=300, blank=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["cliente", "clave"], name="pedido_por_intento")]

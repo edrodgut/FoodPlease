@@ -1,4 +1,6 @@
+import json
 from uuid import UUID
+from django.utils import timezone
 from django.db import OperationalError, transaction
 from django.http import JsonResponse
 from django.urls import path
@@ -9,7 +11,12 @@ from .panel_v1 import body, error, invalid_session
 
 
 def receipt(order):
-    return {"id": order.pk, "local_id": order.local_id, "estado": "Recibido", "moneda": "CLP",
+    removal = {}
+    if order.eliminado_en:
+        removal = {"eliminado_por": order.eliminado_por, "eliminado_en": order.eliminado_en,
+                   "motivo": order.motivo, "comentario": order.comentario}
+    return {"id": order.pk, "local_id": order.local_id, **removal,
+            "estado": "Eliminado" if removal else "Recibido", "moneda": "CLP",
             "total": order.total, "lineas": [{"producto_id": line.producto_id, "cantidad": line.cantidad,
             "precio_unitario": line.precio_unitario} for line in order.lineas.all()]}
 
@@ -39,6 +46,8 @@ def confirm(request):
             if prior:
                 if prior.solicitud != payload:
                     return error(409, "CLAVE_REUTILIZADA", "Este intento ya corresponde a otro carrito.")
+                if prior.eliminado_en:
+                    return error(409, "PEDIDO_ELIMINADO", "El pedido original fue eliminado. Revisa tu carrito antes de volver a confirmar.")
                 return JsonResponse(receipt(prior))
             products = Producto.objects.in_bulk(ids)
             quotes = []
@@ -65,9 +74,56 @@ def confirm(request):
         return error(503, "TEMPORALMENTE_NO_DISPONIBLE", "Reintenta la misma confirmación.")
 
 
+MOTIVOS = [
+    "Stock agotado",
+    "Distancia excesiva o fuera de cobertura",
+    "Local cerrado",
+    "Capacidad de cocina agotada",
+    "Problema técnico en el local",
+    "Pedido duplicado",
+    "Solicitud del cliente",
+    "Otro",
+]
+
+
+@require_http_methods(["GET"])
+def motivos(request):
+    return JsonResponse(MOTIVOS, safe=False)
+
+
+def eliminar(request, records, pk, panel):
+    try:
+        data = json.loads(request.body or b"{}")
+    except (ValueError, UnicodeDecodeError):
+        data = None
+    if not isinstance(data, dict) or (not panel and data):
+        return error(400, "DATOS_INVALIDOS", "Revisa los datos de eliminación.")
+    reason = data.get("motivo", "")
+    comment = data.get("comentario", "")
+    if panel:
+        if reason not in MOTIVOS or set(data) - {"motivo", "comentario"}:
+            return error(400, "MOTIVO_INVALIDO", "Selecciona un motivo válido.")
+        if (not isinstance(comment, str) or len(comment) > 300
+                or (reason == "Otro") != bool(comment.strip())):
+            return error(400, "COMENTARIO_INVALIDO", "Solo Otro requiere un comentario de hasta 300 caracteres.")
+    # La primera solicitud conserva su motivo aunque ambas partes actúen a la vez.
+    scoped = records.filter(pk=pk)
+    try:
+        changed = scoped.filter(eliminado_en__isnull=True).update(
+            eliminado_en=timezone.now(), eliminado_por="local" if panel else "cliente",
+            motivo=reason, comentario=comment.strip())
+    except OperationalError:
+        return error(503, "TEMPORALMENTE_NO_DISPONIBLE", "No se pudo eliminar. Inténtalo nuevamente.")
+    if not changed:
+        if scoped.exists():
+            return error(409, "PEDIDO_ELIMINADO", "El pedido ya fue eliminado.")
+        return error(404, "NO_ENCONTRADO", "Pedido no encontrado.")
+    return JsonResponse(receipt(scoped.get()))
+
+
 @never_cache
 @transaction.non_atomic_requests
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["GET", "POST", "DELETE"])
 def orders(request, pk=None, panel=False):
     if not request.user.is_authenticated:
         return invalid_session()
@@ -79,6 +135,12 @@ def orders(request, pk=None, panel=False):
             return error(405,"METODO_INVALIDO","Esta consulta solo admite lectura.")
         return confirm(request)
     records = Pedido.objects.filter(local=local) if panel else Pedido.objects.filter(cliente=request.user)
+    if request.method == "DELETE":
+        if pk is None:
+            return error(405, "METODO_INVALIDO", "Selecciona un pedido.")
+        return eliminar(request, records, pk, panel)
+    if pk is None and request.GET.get("incluir_eliminados") != "1":
+        records = records.filter(eliminado_en__isnull=True)
     records = records.prefetch_related("lineas").order_by("-id")
     if pk is None:
         return JsonResponse([receipt(x) for x in records], safe=False)
@@ -86,5 +148,5 @@ def orders(request, pk=None, panel=False):
     return JsonResponse(receipt(order)) if order else error(404,"NO_ENCONTRADO","Pedido no encontrado.")
 
 
-urlpatterns = [path("pedidos/", orders), path("pedidos/<int:pk>/", orders),
+urlpatterns = [path("panel/pedidos/motivos/", motivos), path("pedidos/", orders), path("pedidos/<int:pk>/", orders),
                path("panel/pedidos/", orders, {"panel":True}), path("panel/pedidos/<int:pk>/", orders, {"panel":True})]

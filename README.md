@@ -16,7 +16,8 @@ FoodPlease incluye tres interfaces en React y TypeScript para clientes web, clie
 
 **Si cambia un precio**, FoodPlease muestra el nuevo total y solicita otra confirmación. Si se pierde la respuesta, el cliente puede reintentar la misma solicitud sin duplicar el pedido.
 
-El flujo termina cuando el local recibe el pedido. Los cobros, el despacho y el seguimiento de repartidores quedan fuera del alcance de esta versión.
+El cliente y el encargado pueden eliminar un pedido desde su detalle. La confirmación lo retira de **Activos** para ambos y conserva el comprobante en **Eliminados**. El encargado debe indicar un motivo. Si elige **Otro**, debe escribir un comentario visible para el cliente. Pulsa **Actualizar pedidos** para ver los cambios de la otra parte.
+ Los cobros, el despacho y el seguimiento de repartidores quedan fuera del alcance de esta versión.
 
 ## Estructura
 

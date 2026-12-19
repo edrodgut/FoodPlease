@@ -112,7 +112,10 @@ export default function App({ restaurants, foods: catalogFoods, mobilePreview = 
       sessionStorage.removeItem(slot); localStorage.removeItem('foodplease-catalog-cart'); setCart({});
       go('profile'); setMessage('Pedido #' + order.id + ' confirmado por ' + money(order.total) + '.');
     } catch(err) {
-      if(err instanceof PanelError && err.problem.lineas_actuales) {
+      if (err instanceof PanelError && err.problem.codigo === 'PEDIDO_ELIMINADO') {
+        sessionStorage.removeItem(slot);
+        setMessage(err.message);
+      } else if(err instanceof PanelError && err.problem.lineas_actuales) {
         setPrices(prev => ({...prev, ...Object.fromEntries(err.problem.lineas_actuales!.map(l => [l.producto_id,l.precio_unitario]))}));
         sessionStorage.removeItem(slot); setMessage('El precio cambió. Revisa el nuevo total y confirma nuevamente.');
       } else if (err instanceof PanelError && err.status === 401) {
