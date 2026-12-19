@@ -1,6 +1,6 @@
-# ![FoodPlease · Menús y pedidos para restaurantes](docs/assets/foodplease.svg)
+# FoodPlease
 
-Los restaurantes administran una sola carta para web y móvil. Los clientes eligen productos de un local y confirman el total en pesos chilenos (CLP). Ambas partes pueden consultar el comprobante con los precios originales, aunque después cambie la carta.
+FoodPlease incluye tres interfaces en React y TypeScript para clientes web, clientes móviles y encargados de locales. Las tres consumen una API REST en Django y comparten un catálogo almacenado en SQLite. Cada pedido conserva los precios unitarios aceptados por el cliente en pesos chilenos (CLP).
 
 [Explorar el menú](https://foodplease-production-04001ab2.up.railway.app/web/) · [Abrir la vista móvil](https://foodplease-production-04001ab2.up.railway.app/mobile/) · [Acceder al panel de locales](https://foodplease-production-04001ab2.up.railway.app/locales/) · [Consultar la API pública](https://foodplease-production-04001ab2.up.railway.app/api/v1/locales/)
 
