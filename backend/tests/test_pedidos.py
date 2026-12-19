@@ -64,3 +64,58 @@ class PedidosTests(TestCase):
             self.assertEqual(self.buy().status_code,503)
         self.assertFalse(Pedido.objects.exists())
         self.assertEqual(self.buy().status_code,201)
+
+    def test_eliminacion_cliente(self):
+        order = self.buy().json()
+        url = f"/api/v1/pedidos/{order['id']}/"
+        self.assertEqual(self.client.delete(url, {"motivo": "Otro"}, content_type="application/json").status_code, 400)
+        removed = self.client.delete(url).json()
+        self.assertEqual(removed["eliminado_por"], "cliente")
+        self.assertEqual(removed["lineas"], order["lineas"])
+        self.assertEqual(self.client.get("/api/v1/pedidos/").json(), [])
+        self.assertEqual(self.buy().json()["codigo"], "PEDIDO_ELIMINADO")
+        self.client.force_login(get_user_model().objects.get(pk=101))
+        self.assertEqual(self.client.get("/api/v1/panel/pedidos/").json(), [])
+        self.assertEqual(self.client.get("/api/v1/panel/pedidos/?incluir_eliminados=1").json(), [removed])
+
+    def test_eliminacion_otro(self):
+        pk = self.buy().json()["id"]
+        self.client.force_login(get_user_model().objects.get(pk=101))
+        url = f"/api/v1/panel/pedidos/{pk}/"
+        for data in [{}, {"motivo": "inexistente"}, {"motivo": "Otro", "comentario": "  "},
+                     {"motivo": "Otro", "comentario": "x"*301}, {"motivo": "Stock agotado", "comentario": "x"}]:
+            self.assertEqual(self.client.delete(url, data, content_type="application/json").status_code, 400)
+        result = self.client.delete(url, {"motivo": "Otro", "comentario": " Corte de agua "},
+                                    content_type="application/json")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["comentario"], "Corte de agua")
+        self.client.force_login(self.customer)
+        self.assertEqual(self.client.delete(f"/api/v1/pedidos/{pk}/").status_code, 409)
+        self.assertEqual(self.client.get(f"/api/v1/pedidos/{pk}/").json(), result.json())
+
+    def test_motivos_local(self):
+        reasons = self.client.get("/api/v1/panel/pedidos/motivos/").json()
+        self.assertIn("Stock agotado", reasons)
+        self.assertIn("Otro", reasons)
+        pk = self.buy().json()["id"]
+        self.client.force_login(get_user_model().objects.get(pk=101))
+        result = self.client.delete(f"/api/v1/panel/pedidos/{pk}/", {"motivo": "Stock agotado"},
+                                    content_type="application/json")
+        self.assertEqual(result.json()["eliminado_por"], "local")
+        self.assertEqual(result.json()["motivo"], "Stock agotado")
+
+    def test_eliminacion_permisos(self):
+        pk = self.buy().json()["id"]
+        url = f"/api/v1/pedidos/{pk}/"
+        panel = f"/api/v1/panel/pedidos/{pk}/"
+        self.assertEqual(self.client.delete(panel).status_code, 403)
+        self.assertEqual(self.client.delete("/api/v1/pedidos/").status_code, 405)
+        self.client.logout()
+        self.assertEqual(self.client.delete(url).status_code, 401)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        self.client.force_login(get_user_model().objects.get(pk=102))
+        self.assertEqual(self.client.delete(url).status_code, 403)
+        self.assertEqual(self.client.delete(panel, {"motivo": "Stock agotado"},
+                                            content_type="application/json").status_code, 404)
+        self.assertIsNone(Pedido.objects.get(pk=pk).eliminado_en)

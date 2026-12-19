@@ -56,3 +56,12 @@ Para confirmar dos unidades del producto 41 a $4.900, el cliente envía este cue
 Si la oferta sigue vigente, la API responde **201** con el número de pedido, las líneas aceptadas y el total de **$9.800**. Si el precio cambió antes de aceptar, responde **409** con `PRECIO_MODIFICADO` y la cotización actualizada. El cliente debe revisar el total y confirmar de nuevo. Si el producto está pausado, la API devuelve `PRODUCTO_INDISPONIBLE`.
 
 Una edición posterior del menú conserva los $9.800 en el comprobante. Si se pierde la respuesta de una compra ya aceptada, repetir la petición con la misma cuenta, clave y cuerpo devuelve **200** con el pedido original. Reutilizar esa clave para un cuerpo distinto devuelve **409** con `CLAVE_REUTILIZADA`.
+
+## Eliminación de pedidos
+
+La eliminación lógica es definitiva y conserva el comprobante. Requiere sesión y token CSRF. El servidor determina el actor y el local por la sesión.
+
+- Cliente titular · `DELETE /api/v1/pedidos/{id}/` sin cuerpo o con `{}`.
+- Encargado del local destinatario · `DELETE /api/v1/panel/pedidos/{id}/` con un motivo de `GET /api/v1/panel/pedidos/motivos/`. Ejemplo de cuerpo JSON para un caso especial: `{"motivo":"Otro","comentario":"Corte de agua"}`. El comentario es obligatorio solo para Otro, admite hasta 300 caracteres y es visible para ambas partes.
+- Respuesta 200 · Comprobante con estado `Eliminado`, `eliminado_en`, `eliminado_por`, `motivo` y `comentario`. Los listados devuelven solo activos por defecto. Añade `?incluir_eliminados=1` para consultar ambos estados.
+- Errores · 400 para datos inválidos, 401 sin sesión, 403 para rol incorrecto, 404 para un pedido ajeno o inexistente. Eliminar de nuevo o repetir la confirmación original de un pedido eliminado devuelve 409 con `PEDIDO_ELIMINADO`.
