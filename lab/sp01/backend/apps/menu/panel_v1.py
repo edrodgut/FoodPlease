@@ -1,9 +1,9 @@
 import json
+import re
 
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
 from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import F
 from django.http import HttpResponse, JsonResponse
@@ -38,29 +38,26 @@ def registro(request):
     if request.user.is_authenticated:
         return error(409, "SESION_ACTIVA", "Cierra tu sesión antes de crear otra cuenta.")
     data = body(request)
-    if set(data) != {"correo", "contrasena"} or not all(isinstance(v, str) for v in data.values()):
-        return error(400, "DATOS_INVALIDOS", "Ingresa tu correo y contraseña.")
+    if set(data) != {"usuario", "contrasena"} or not all(isinstance(v, str) for v in data.values()):
+        return error(400, "DATOS_INVALIDOS", "Ingresa tu alias y contraseña.")
     User = get_user_model()
-    email = User.normalize_username(data["correo"].strip()).lower()
+    alias = data["usuario"].strip().lower()
     password = data["contrasena"]
+    if not re.fullmatch(r"[a-z][a-z0-9_]{2,29}", alias):
+        return error(400, "ALIAS_INVALIDO", "Usa de 3 a 30 letras sin acentos, números o guion bajo. Comienza con una letra.")
     try:
-        validate_email(email)
-        User._meta.get_field("username").clean(email, None)
-    except ValidationError:
-        return error(400, "CORREO_INVALIDO", "Ingresa un correo válido de hasta 150 caracteres.")
-    try:
-        validate_password(password, User(username=email, email=email))
+        validate_password(password, User(username=alias))
     except ValidationError:
         return error(400, "CLAVE_INVALIDA", "Usa al menos 8 caracteres.")
     if not password.strip() or len(password) > 128:
         return error(400, "CLAVE_INVALIDA", "Usa hasta 128 caracteres y evita usar solo espacios.")
     try:
         with transaction.atomic():
-            user = User.objects.create_user(username=email, email=email, password=password)
+            user = User.objects.create_user(username=alias, password=password)
     except IntegrityError:
-        if not User.objects.filter(username=email).exists():
+        if not User.objects.filter(username=alias).exists():
             raise
-        return error(409, "CORREO_REGISTRADO", "Este correo ya está registrado. Inicia sesión.")
+        return error(409, "ALIAS_REGISTRADO", "Ese alias ya está en uso. Elige otro o inicia sesión.")
     login(request, user)
     return JsonResponse({"usuario_id": user.pk, "local_id": None, "rol": "cliente"}, status=201)
 
@@ -70,10 +67,10 @@ def registro(request):
 def sesion(request):
     if request.method == "POST":
         data = body(request)
-        email, password = data.get("correo"), data.get("contrasena")
-        if not isinstance(email, str) or not isinstance(password, str):
+        identifier, password = data.get("usuario", data.get("correo")), data.get("contrasena")
+        if not isinstance(identifier, str) or not isinstance(password, str):
             return invalid_session()
-        user = authenticate(request, username=email.strip().lower(), password=password)
+        user = authenticate(request, username=identifier.strip().lower(), password=password)
         if user is None:
             return invalid_session()
         login(request, user)

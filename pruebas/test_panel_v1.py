@@ -22,6 +22,17 @@ class PanelTests(TestCase):
         customer.set_password('test-only-password')
         customer.save()
 
+    def test_cuentas_predefinidas(self):
+        for name, local in [("a", 1), ("b", 2), ("cliente", None)]:
+            field = "usuario" if local is None else "correo"
+            response = self.write("post", self.session, {
+                field: name + "@foodplease.demo", "contrasena": "test-only-password",
+            })
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["local_id"], local)
+            self.assertEqual(response.json()["rol"], "encargado" if local else "cliente")
+            self.client.logout()
+
     def setUp(self):
         self.client = Client(enforce_csrf_checks=True)
 

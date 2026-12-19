@@ -24,7 +24,16 @@ export default function CustomerLogin({onLogin, onBack}: {onLogin:(id:number)=>v
   }
   return <form onSubmit={submit} className="space-y-5 rounded-3xl bg-white p-6">
     <h1 className="text-3xl font-bold">{register ? 'Crea tu cuenta' : 'Inicia sesión'}</h1>
-    <label className="block">Correo del cliente<input className="block w-full rounded-xl border p-3" type="email" name="correo" autoComplete="username" required/></label>
+    <label className="block">{register ? 'Alias de cliente' : 'Alias o cuenta de prueba'}
+      <input className="block w-full rounded-xl border p-3" type="text" name="usuario" autoComplete="username"
+        autoCapitalize="none" spellCheck={false} required maxLength={register ? 30 : 150}
+        pattern={register ? '[A-Za-z][A-Za-z0-9_]{2,29}' : undefined}
+        placeholder={register ? 'Ej. pizza_42' : 'pizza_42 o cliente@foodplease.demo'}
+        aria-describedby="alias-help"/>
+    </label>
+    <p id="alias-help" className="text-sm text-stone-600">{register
+      ? 'Usa un alias ficticio y una contraseña de prueba. Evita datos personales. El alias debe empezar con una letra y tener de 3 a 30 caracteres (A-Z, 0-9 o guion bajo).'
+      : 'Si tienes una cuenta de prueba, escribe su identificador completo.'}</p>
     <label key={String(register)} className="block">Contraseña
       {register && <span className="block text-sm text-stone-600">De 8 a 128 caracteres</span>}
       <input className="block w-full rounded-xl border p-3" type="password" name="contrasena"
